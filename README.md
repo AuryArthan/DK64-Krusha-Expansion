@@ -14,7 +14,7 @@ When the fifth lock opens, Krusha takes his place in the tag barrel, and his sil
 
 | The little prison off DK Isles | Diddy’s key turns in the red lock |
 | --- | --- |
-| <img src="docs/screenshots/prison-tether-after.png" width="384" alt="The blue prison with three pink horns and a tether leading to the Kremling ship"> | <img src="docs/screenshots/diddy-s-red-lock.png" width="384" alt="Tiny watches the red key turn. Four colored locks still hang from the bars of Krusha’s cage."> |
+| <img src="docs/screenshots/krusha-prison-offshore.png" width="384" alt="Krusha’s dark blue prison sits offshore on DK Isles, with three pink spikes rising from its roof."> | <img src="docs/screenshots/diddy-s-red-lock.png" width="384" alt="Tiny watches the red key turn. Four colored locks still hang from the bars of Krusha’s cage."> |
 
 ## Give a Kremling a bazooka
 
@@ -26,7 +26,7 @@ Big Klump throws three red grenades in a low arc. A grenade or a belly hit costs
 
 | Krusha opens fire in Jungle Japes | Big Klump’s three-grenade volley in Fungi Forest |
 | --- | --- |
-| <img src="docs/screenshots/bazooka-muzzle-flash.png" width="384" alt="A flash lights the muzzle as Krusha fires his bazooka in Jungle Japes"> | <img src="docs/screenshots/forest-three-red-grenades.png" width="384" alt="Three red grenades hang in the air as Krusha faces an armored Klump with a gold spike on his blue helmet."> |
+| <img src="docs/screenshots/bazooka-outside-crankys-lab.png" width="384" alt="Krusha fires a lime-green bazooka round outside Cranky’s lab in Jungle Japes."> | <img src="docs/screenshots/forest-three-red-grenades.png" width="384" alt="Three red grenades hang in the air as Krusha faces an armored Klump with a gold spike on his blue helmet."> |
 
 Krusha can lift boulders, ride Bananaports, photograph Banana Fairies with the shared camera, fight for Battle Crowns, and feed his silver bananas to Troff ’n’ Scoff to help open the boss door.
 
