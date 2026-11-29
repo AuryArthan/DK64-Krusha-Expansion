@@ -24,6 +24,7 @@ u32 krushaRoarCost = 1;
 #define ROAR_ACTOR_SPEED 0.5f
 #define ROAR_MAX_DURATION 240 // Failsafe; normal completion follows the clip.
 #define INSTRUMENT_SCENE_MASK 0x10030
+#define PAUSE_REQUEST 1u
 #define INSTRUMENT_PERFORMER 0x40000000
 
 static u8* active_player;
@@ -37,7 +38,9 @@ static u32 saved_performer_bit;
 static void holdBackdrop(void) {
     /* Native instrument animation command 80618E4C: hide scenery, props and
      * ordinary actors while allowing the performing actor to remain visible. */
-    *(u32*)0x807FBB60 &= ~INSTRUMENT_SCENE_MASK;
+    /* The native pause manager requires a pending Start request for two
+     * frames. Discard it while performing, including on the starting frame. */
+    *(u32*)0x807FBB60 &= ~(INSTRUMENT_SCENE_MASK | PAUSE_REQUEST);
     *(u32*)(active_player + 0x60) |= INSTRUMENT_PERFORMER;
 }
 

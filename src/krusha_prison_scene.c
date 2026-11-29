@@ -41,6 +41,7 @@ void krushaPrisonTinyAnimation(void* actor,int script);
 extern void krushaPlayActorAnimation(void*,s32);
 extern void krushaInitCharacterMesh(void*,u16);
 extern void krushaHolsterModel(void*);
+extern void krushaPlayPrisonTap(u16 volume);
 static int valid(void* p,u32 size) {return (u32)p>=0x80000000 && (u32)p<=0x80800000-size;}
 static int context(void) {return active && CurrentMap==216 && DetectAdventure() && file==krushaProgressActiveFile() && Character==3 && Player;}
 static int alive(int i) {
@@ -331,6 +332,7 @@ static Gfx* draw(Gfx* dl,void* actor) {
     extern s32 mirrorEnabled(void);
     s32 krusha=text[0][0]=='K';
     f32 mouth=krusha?220:80,mouth_y=krusha?75:215,center=100;
+    s32 center_y=krusha?96:110; /* Native 320x240 dialogue coordinates. */
     if (mirrorEnabled()) {mouth=320-mouth;center=320-center;}
     if (!krusha) {
         /* Tiny's rendered head bone, including the existing staging shift.
@@ -349,7 +351,7 @@ static Gfx* draw(Gfx* dl,void* actor) {
                      * the projected head is already a world-screen point.
                      * Undo that extra contraction just for the tail target. */
                     if (*(u8*)0x807444C0) x=160+(x-160)*(4.0f/3.0f);
-                    mouth=(x-.08f*center)/.92f;mouth_y=(y-8.8f)/.92f;
+                    mouth=(x-.08f*center)/.92f;mouth_y=(y-.08f*center_y)/.92f;
                 }
             }
         }
@@ -357,7 +359,7 @@ static Gfx* draw(Gfx* dl,void* actor) {
     *(f32*)(bubble+0x20)=1;
     *(f32*)(bubble+0x24)=mouth;
     *(f32*)(bubble+0x28)=mouth_y;
-    *(f32*)(bubble+0x2C)=center;*(f32*)(bubble+0x30)=110;
+    *(f32*)(bubble+0x2C)=center;*(f32*)(bubble+0x30)=center_y;
     *(Mtx**)(bubble+0x34)=matrices;
     gSPDisplayList(dl++,(void*)0x01000118);
     dl->words.w0=0xDA380007;dl->words.w1=0x020000C0;dl++;
@@ -370,7 +372,7 @@ static Gfx* draw(Gfx* dl,void* actor) {
     dl=((Gfx*(*)(Gfx*,void*,s16))0x806A3E9C)(dl,bubble,frame);
     f32 matrix[4][4];
     guScaleF(matrix,7.5f,7.5f,1);
-    matrix[3][0]=center*4-360;matrix[3][1]=200;
+    matrix[3][0]=center*4-360;matrix[3][1]=center_y*4-240;
     guMtxF2L(matrix,matrices);
     dl=((Gfx*(*)(Gfx*,Mtx*,u8,s32))0x806A3C6C)(dl,matrices,150,frame);
     /* The same blue native font6 as ordinary conversations. Full-line
@@ -387,7 +389,7 @@ static Gfx* draw(Gfx* dl,void* actor) {
         if (shown) {
             guScaleF(matrix,.65f,.65f,1);
             matrix[3][0]=center*4-1.3f*width(6,(char*)text[i]);
-            matrix[3][1]=440-rows*22+(i-1)*44;
+            matrix[3][1]=center_y*4-rows*22+(i-1)*44;
             guMtxF2L(matrix,matrices+9+i);
             dl->words.w0=0xDA380003;dl->words.w1=(u32)(matrices+9+i)&0x1FFFFFFF;dl++;
             gDPSetPrimColor(dl++,0,0,40,40,255,255);
@@ -404,7 +406,7 @@ static Gfx* draw(Gfx* dl,void* actor) {
         gDPSetCombineMode(dl++,G_CC_MODULATEIA_PRIM,G_CC_MODULATEIA_PRIM);
         dl->words.w0=0xDA380007;dl->words.w1=0x020000C0;dl++;
         dl->words.w0=0xDA380003;dl->words.w1=0x02000180;dl++;
-        dl=widescreenImage(dl,7202+((ObjectModel2Timer>>2)&7),0,2,44,44,center*4,560,2.4f,2.4f,180,0);
+        dl=widescreenImage(dl,7202+((ObjectModel2Timer>>2)&7),0,2,44,44,center*4,center_y*4+120,2.4f,2.4f,180,0);
     }
     return dl;
 }
@@ -443,6 +445,16 @@ int krushaPrisonSceneTick(void) {
     ((void(*)(void*,void*,u8))0x8068C350)(draw,Player,3);
     if (sequence==1) {
         int done=krushaPrisonTurnTick();present();
+        u32 phase=krushaPrisonTurnTrace[0], tick=krushaPrisonTurnTrace[2];
+        /* Two taps with a silent tick between them. Repeat the pair twice
+         * during the approach, starting ten ticks before the key turns. */
+        if (phase == PRISON_KEY_FLY && tick >= PRISON_FLY_FRAMES - 10 && tick < PRISON_FLY_FRAMES - 1) {
+            static const u16 tap_volumes[] = {2867, 0, 5734};
+            static const u8 gain_percent[] = {100, 70, 49};
+            unsigned int tap_frame = tick - (PRISON_FLY_FRAMES - 10);
+            u16 volume = tap_volumes[tap_frame % 3];
+            if (volume) krushaPlayPrisonTap(volume * gain_percent[tap_frame / 3] / 100);
+        }
         if (krushaPrisonTurnTrace[0]==PRISON_LOCK_OPEN && !krushaPrisonTurnTrace[2]) {
             /* The native K.Lumsy padlock's short opening sound, once at
              * the turn->open edge. Pause/repeat visits do not retrigger it. */

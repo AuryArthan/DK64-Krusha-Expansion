@@ -10,11 +10,65 @@ static int keyType(int type) {
 }
 static u32 key_sound_frame;
 static u8 key_sound_pending;
+static u8 flash_owner_plus_one;
+/* Table 29, see build/key_flash.py. Only one pose is needed for a draw. */
+extern void* krushaBarrelFile(s32,s32,u8,u8);
+
+static Gfx* drawKeyFlash(Gfx* dl, void* actor) {
+    u32 age=ObjectModel2Timer-key_sound_frame;
+    if (!flash_owner_plus_one || age>=KEY_FLASH_FRAMES) return dl;
+    static const u8 colors[RECRUITMENT_KEY_COUNT][3] = KEY_FLASH_COLORS;
+    const u8* color=colors[flash_owner_plus_one-1];
+    u32* frame=krushaBarrelFile(29,KEY_FLASH_BANK+age,1,1);
+    if (!frame) return dl;
+    Gfx* pose=(Gfx*)(frame+2);
+    u8* vertices=(u8*)(pose+frame[0]);
+    f32 t=(f32)age/KEY_FLASH_FRAMES;
+    u8 alpha=(u8)(240*(1-t*t));
+    /* The private copy supplies storage for the RSP until deferred release.
+     * Bind vertex loads and tint the baked diffuse/specular light channels. */
+    for (u32 i=0;i<frame[0];i++)
+        if ((pose[i].words.w0>>24)==1)
+            pose[i].words.w1=(u32)(vertices+pose[i].words.w1)&0x1FFFFFFF;
+    for (u32 i=0;i<frame[1];i++) {
+        u8* rgb=vertices+i*16+12;
+        u32 diffuse=rgb[0],glint=rgb[1];
+        for (int j=0;j<3;j++) {
+            u32 base=color[j]*diffuse/255;
+            rgb[j]=base+(255-base)*glint/255;
+        }
+        rgb[3]=alpha;
+    }
+    osWritebackDCache(pose,frame[0]*8+frame[1]*16);
+    gSPDisplayList(dl++,(void*)0x01000118);
+    dl->words.w0=0xDA380007;dl->words.w1=0x020000C0;dl++;
+    dl->words.w0=0xDA380003;dl->words.w1=0x02000180;dl++;
+    gDPPipeSync(dl++);
+    dl->words.w0=0xE200001C;dl->words.w1=0x00504240;dl++;
+    /* DK64 uses F3DEX2 geometry bits (the bundled SDK has older values). */
+    dl->words.w0=0xD9000000;dl->words.w1=0x00200004;dl++;
+    gDPSetCombineMode(dl++,G_CC_SHADE,G_CC_SHADE);
+    gSPDisplayList(dl++,(u32)pose&0x1FFFFFFF);
+    gDPPipeSync(dl++);
+    gDPSetCombineMode(dl++,G_CC_MODULATEIA_PRIM,G_CC_MODULATEIA_PRIM);
+    ((void(*)(void*,s32,s32))0x8066B434)(frame,0,0);
+    return dl;
+}
+
+void krushaKeyFlashTick(void) {
+    if (!flash_owner_plus_one) return;
+    if (CurrentMap!=34 || !Player || (TBVoidByte&3) ||
+        ObjectModel2Timer-key_sound_frame>=KEY_FLASH_FRAMES) {
+        flash_owner_plus_one=0;
+        return;
+    }
+    ((void(*)(void*,void*,u8))0x8068C350)(drawKeyFlash,Player,3);
+}
+
 void krushaRecruitmentMusicLoad(u32 source,void* dest,u32* size,u32 mode,u32 a,u32 b,void* scratch) {
     if (CurrentMap!=34 || ObjectModel2Timer-key_sound_frame>=60) key_sound_pending=0;
     if (key_sound_pending) {
         for (int i=0;i<4;i++) if (((void**)0x8076BF38)[i]==dest && ((u8*)0x80770560)[i]==145) {
-            extern void* krushaBarrelFile(s32,s32,u8,u8);
             key_sound_pending=0;
             void* data=krushaBarrelFile(27,RECRUITMENT_KEY_SOUND_ASSET,1,0);
             if (data && RECRUITMENT_KEY_SOUND_BYTES<=((u32*)0x807452B0)[i]) {
@@ -71,6 +125,7 @@ int krushaRecruitmentKeyContact(short runtime_id,unsigned char player,unsigned s
      * Its ordinary ROM sequence and other pickups remain unchanged. */
     ((void(*)(s32,u8))0x80602B60)(145,1);
     key_sound_frame=ObjectModel2Timer;key_sound_pending=1;
+    flash_owner_plus_one=recruitmentKeys[i].owner+1;
     playSong(145,1.0f);
     return 1;
 }

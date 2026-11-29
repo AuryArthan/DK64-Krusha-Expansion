@@ -394,6 +394,7 @@ void krushaAdventure(void) {
     krushaRoarTick();
     *(const u32**)0x8074C7EC = enabled ? boulder_collisions : (const u32*)0x8074B00C;
     m3ProgressTick();
+    krushaKeyFlashTick();
     krushaRecruitmentTick();
     if (enabled && DetectAdventure()) {
         if (Character == 5 && Player && *(void**)Player) {

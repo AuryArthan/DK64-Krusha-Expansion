@@ -103,6 +103,18 @@ def append_rotation_assets(path):
     from mirror_prints import BANK_INDEX, payloads as print_payloads
     assert len(files) == BANK_INDEX
     files += print_payloads(source, read_file)
+    import lobby_displays
+    assert len(files) == lobby_displays.FIRST
+    files += lobby_displays.payloads(source, read_file)
+    import key_flash
+    assert len(files) == key_flash.BANK
+    files += key_flash.payloads(source, read_file)
+    from mirror_machine_prints import BANK, payloads as machine_prints
+    assert len(files) == BANK
+    files += machine_prints(source, read_file)
+    from mirror_world_prints import BOOK_AND_DOOR_BANK, book_and_door_payloads
+    assert len(files) == BOOK_AND_DOOR_BANK
+    files += book_and_door_payloads(source, read_file)
     start = (len(source) + 15) & ~15
     end = start + (len(files) + 1) * 4
     offsets = []

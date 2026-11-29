@@ -30,6 +30,10 @@ extern void widescreenPauseSprite(void*,void*,s32,s32,f32,u8,s32);
 extern Gfx* widescreenPauseFraction(s16,s16,s16,s16,Gfx*,s8,f32);
 extern Gfx* widescreenImage(Gfx*,u16,s32,s32,s32,s32,s16,s16,f32,f32,s32,f32);
 
+int krushaKeyTurnImage(int owner, int frame) {
+    return frame ? 8000+owner*15+frame-1 : 7250+owner;
+}
+
 int krushaPauseTotalsCategory(void) {
     u8 selected=*(u8*)0x807FC80C;
     return selected<count ? categories[selected] : -1;
@@ -78,7 +82,7 @@ Gfx* krushaPauseTotalsDraw(Gfx* dl,void* menu) {
         for (int i=0;i<5;i++) {
             int collected=(keys>>i)&1;
             int frame=(ObjectModel2Timer>>1)&15;
-            int image=frame ? 8000+i*15+frame-1 : 7250+i;
+            int image=krushaKeyTurnImage(i,frame);
             value+=collected;
             u32 alpha=collected?opacity:opacity*72/255;
             krushaColoredKeysPauseTrace[3+i]=alpha;

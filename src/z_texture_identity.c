@@ -1,4 +1,5 @@
 #include "../include/mirror_world_prints.h"
+#include "../include/lobby_displays.h"
 #include "../include/common.h"
 #include "../include/recruitment_assets.generated.h"
 #include "../include/recruitment_keys.generated.h"
@@ -9,7 +10,13 @@
 volatile u32 krushaModel2TextureTrace[4];
 
 static void restorePrintToken(s32* table, s32* index) {
-    if (*index >= MIRROR_EXTRA_BANK && *index < MIRROR_EXTRA_BANK + MIRROR_EXTRA_COUNT) {
+    if (*index >= MIRROR_BOOK_DOOR_BANK && *index < MIRROR_BOOK_DOOR_BANK + MIRROR_BOOK_DOOR_COUNT) {
+        *index += MIRROR_BOOK_DOOR_TOKEN - MIRROR_BOOK_DOOR_BANK;
+        *table = 25;
+    } else if (*index >= LOBBY_SILVER_LEFT && *index <= LOBBY_SILVER_RIGHT_MIRROR) {
+        *index += LOBBY_SILVER_TOKEN-LOBBY_SILVER_LEFT;
+        *table = 25;
+    } else if (*index >= MIRROR_EXTRA_BANK && *index < MIRROR_EXTRA_BANK + MIRROR_EXTRA_COUNT) {
         *index += MIRROR_EXTRA_TOKEN - MIRROR_EXTRA_BANK;
         *table = 25;
     } else if (*index >= MIRROR_WORLD_BANK && *index < MIRROR_WORLD_BANK + MIRROR_WORLD_COUNT) {
@@ -27,7 +34,9 @@ void krushaModel2TextureIdentity(void* texture,s32* table,s32* index) {
         return;
     }
     if (*table!=27) return;
-    if (*index>=RECRUITMENT_TEXTURE_BASE && *index<RECRUITMENT_TEXTURE_BASE+RECRUITMENT_TEXTURE_COUNT) {
+    if (*index==1 || *index==2) {
+        *table=25; *index+=7000;
+    } else if (*index>=RECRUITMENT_TEXTURE_BASE && *index<RECRUITMENT_TEXTURE_BASE+RECRUITMENT_TEXTURE_COUNT) {
         *table=25;*index+=RECRUITMENT_TEXTURE_TOKEN-RECRUITMENT_TEXTURE_BASE;
     } else if (*index>=RECRUITMENT_KEY_PALETTE && *index<RECRUITMENT_KEY_PALETTE+RECRUITMENT_KEY_COUNT) {
         *table=25;*index+=RECRUITMENT_KEY_PALETTE_TOKEN-RECRUITMENT_KEY_PALETTE;

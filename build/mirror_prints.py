@@ -116,9 +116,13 @@ def mark_geometry(data, table, model):
         if data[p] != 0xFD:
             continue
         material = word(p+4)
-        if material in selected:
+        if table == 1 and model == 185 and material-1 in world.CASTLE_DOOR_PARTNERS:
+            # The mirrored tile on the other side of the seam carries its own TLUT.
+            assert 0xF0 in data[p+8:p+40:8]
+            struct.pack_into('>I', b, p+4, world.CASTLE_DOOR_PARTNERS[material-1]+1)
+        elif material in selected:
             assert 0xF0 not in data[p+8:p+32:8], 'Unexpected shared palette'
-            token = (world.material_token(material) if material in world.MATERIALS
+            token = (world.material_token(material) if material in world.MATERIALS or material in world.BOOK_AND_DOOR_PRINTS
                      else TOKEN + MATERIALS.index(material))
             struct.pack_into('>I', b, p+4, token)
             seen.add(material)

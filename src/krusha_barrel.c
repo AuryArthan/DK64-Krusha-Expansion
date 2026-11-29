@@ -1,4 +1,5 @@
 #include "../include/mirror_world_prints.h"
+#include "../include/lobby_displays.h"
 #include "../include/recruitment_keys.generated.h"
 #include "../include/recruitment_scene.generated.h"
 #include "../include/common.h"
@@ -75,6 +76,27 @@ extern void* vanillaBarrelFile(s32 table, s32 index, u8 synchronous, u8 unique);
 void* krushaBarrelFile(s32 table, s32 index, u8 synchronous, u8 unique) {
     s32 format = table;
     extern s32 mirrorEnabled(void);
+    if (table == 9 && index == 16 && mirrorEnabled()) {
+        table = 29; index = TINY_CAGE_SETUP_MIRROR; /* Mirror reading order above Tiny's cage. */
+    } else if (table == 9 && index == 42 && krushaEnabled()) {
+        table = 29; index = LOBBY_SIX_PAD_SETUP;
+    } else if (table == 10 && index == 42 && krushaCampaignAvailable()) {
+        table = 29; index = LOBBY_SIX_PAD_SCRIPTS;
+    } else if (CurrentMap == 42 && table == 4 && index == 0xAD && krushaEnabled()) {
+        table = 29; index = (krushaCampaignAvailable() ? LOBBY_PORTRAIT_PAD : LOBBY_LOCKED_PAD) + !!mirrorEnabled();
+    } else if (CurrentMap == 42 && table == 7 && (index == 0x247 || index == 0x24E) && mirrorEnabled()) {
+        table = 29; index = LOBBY_QUESTION_LEFT + (index == 0x24E);
+    } else if (table == 7 && CurrentMap == 4 &&
+               (index == 0x151 || (index >= 0x156 && index <= 0x15A)) && mirrorEnabled()) {
+        table = 29;
+        index = MIRROR_MINE_DIAL_BANK + (index == 0x151 ? 0 : index - 0x155);
+    } else if (table == 7 && CurrentMap == 29 &&
+               index >= 0x23B && index <= 0x23D && mirrorEnabled()) {
+        table = 29;
+        index += MIRROR_SHED_TEXT_BANK - 0x23B;
+    } else if (table == 25 && index >= LOBBY_SILVER_TOKEN && index < LOBBY_SILVER_TOKEN+4) {
+        table = 29; index += LOBBY_SILVER_LEFT-LOBBY_SILVER_TOKEN;
+    }
     if (table == 5 && index == RECRUITMENT_BARREL_MODEL_TOKEN - 1) {
         table = 27;
         index = mirrorEnabled() ? RECRUITMENT_BARREL_MIRROR : RECRUITMENT_BARREL_MODEL;
@@ -169,6 +191,10 @@ void* krushaBarrelFile(s32 table, s32 index, u8 synchronous, u8 unique) {
         table = 29;
         index = 75 + (index - 8100);
     }
+    if (table == 25 && index >= MIRROR_BOOK_DOOR_TOKEN && index < MIRROR_BOOK_DOOR_TOKEN + MIRROR_BOOK_DOOR_COUNT) {
+        table = 29;
+        index += MIRROR_BOOK_DOOR_BANK - MIRROR_BOOK_DOOR_TOKEN;
+    }
     if (table == 25 && index >= MIRROR_EXTRA_TOKEN && index < MIRROR_EXTRA_TOKEN + MIRROR_EXTRA_COUNT) {
         table = 29;
         index += MIRROR_EXTRA_BANK - MIRROR_EXTRA_TOKEN;
@@ -176,7 +202,7 @@ void* krushaBarrelFile(s32 table, s32 index, u8 synchronous, u8 unique) {
     if (table == 7 && ((index >= 0x14A && index <= 0x14B) ||
                        (index >= 0x1F8 && index <= 0x1FD)) && mirrorEnabled()) {
         switch (CurrentMap) {
-            case 169: case 173: case 174: case 175:
+            case 42: case 169: case 173: case 174: case 175:
             case 178: case 193: case 194:
                 table = 29;
                 index = index < 0x1F8 ? 89 + (index - 0x14A) : 91 + (index - 0x1F8);
@@ -235,15 +261,15 @@ void* krushaBarrelFile(s32 table, s32 index, u8 synchronous, u8 unique) {
             }
         }
     }
-    if (table == 27 && (format==1 || format==5 || format==18 || index == 0 || index == 3 || index==58 || index==61 || index==69 || index==87 || index==RECRUITMENT_BARREL_MODEL || index==RECRUITMENT_BARREL_MIRROR || index==RECRUITMENT_BARREL_EXTERIOR || index==RECRUITMENT_BARREL_EXTERIOR_MIRROR || (index>=123 && index<131))) {
+    if ((table == 29 && (format==9 || format==10)) || (table == 27 && (format==1 || format==5 || format==18 || index == 0 || index == 3 || index==58 || index==61 || index==69 || index==87 || index==RECRUITMENT_BARREL_MODEL || index==RECRUITMENT_BARREL_MIRROR || index==RECRUITMENT_BARREL_EXTERIOR || index==RECRUITMENT_BARREL_EXTERIOR_MIRROR || (index>=123 && index<131)))) {
         /* Actor models replace table5 files, which are deliberately
          * uncached in vanilla. Keep each actor's native model ownership while
          * sharing only the table4 models and table7/14/25 texture resources. */
         u32** caches=(u32**)0x807F95A8;
-        u32* saved=caches[27];
-        caches[27]=0;
+        u32* saved=caches[table];
+        caches[table]=0;
         void* result=vanillaBarrelFile(table,index,synchronous,unique);
-        caches[27]=saved;
+        caches[table]=saved;
         return result;
     }
     return vanillaBarrelFile(table, index, synchronous, unique);

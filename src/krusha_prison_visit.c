@@ -11,7 +11,7 @@ static u32 phase, ticks, travel_ticks, cooldown, file, previous_buttons;
 static u8 skip,restore_mini,door_return,entry_cue_wait;
 static s8 entry_stick_x,entry_stick_y;
 static Controller* const adventure_pad = (Controller*)0x807ECD10;
-enum { RETURN_HUD = 1, RETURN_THEME = 2, MINI_MONKEY_SONG = 16, IRIS_CLOSING_SONG = 44 };
+enum { RETURN_HUD = 1, RETURN_THEME = 2, TRANSFORMATION_SONG = 15, MINI_MONKEY_SONG = 16, IRIS_CLOSING_SONG = 44 };
 static u8 exterior_effects;
 static u32 exterior_started;
 /* phase, entries, returns, aborts, drain calls suppressed, entry crystals,
@@ -49,6 +49,15 @@ static void exteriorEffectsTick(void) {
     if (tiny() && valid(cc,0x2C4)) {
         u8* data=*(u8**)((u8*)Player+0x174);
         if (cc[0x2C0]==0 && CollectableBase.Crystals>0) return;
+        /* In vanilla the barrel that granted Mini stops song 16 and plays
+         * song 15 as soon as Tiny starts growing (8067F7AC). It did not
+         * survive the prison round trip. Consume our theme hold just once. */
+        if ((exterior_effects & RETURN_THEME) && cc[0x2C0]==1 &&
+            valid(data,0x1D0) && *(f32*)(data+0x1CC)<.149f && LZFadeoutProgress<=0) {
+            ((void (*)(s32,u8))0x80602B60)(MINI_MONKEY_SONG,0);
+            playSong(TRANSFORMATION_SONG,1.0f);
+            exterior_effects &= ~RETURN_THEME;
+        }
         /* Keep native tag restrictions through the growth interpolation. */
         if (valid(data,0x1D0) && *(f32*)(data+0x1CC)<.149f) return;
     }

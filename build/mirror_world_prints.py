@@ -54,6 +54,7 @@ COURSE_SLOT = len(MATERIALS)
 BLOCKS = tuple(range(0x397, 0x3AA))
 TRACK_BLOCKS = (*BLOCKS[:-1], 0x3CD, 0x3CE, 0x3CF, 0x3D0, 0xAB1, 0xABA)
 MAP_PRINTS[26] += BLOCKS
+MAP_PRINTS[27] += (0x3A0, 0x3A1, 0x3A6, 0x3A8, 0x3CD, 0x3CE, 0x3CF, 0x3D0)
 MAP_PRINTS[185] += TRACK_BLOCKS
 MAP_PRINTS[25] = (0x325, 0x338)  # Music stand and Nintendo console label.
 for map_id in (176, 198):  # Training Grounds and its ending copy.
@@ -65,7 +66,39 @@ EXTRA_PRINTS = (*NEW_PRINTS, 0x338, 0xA8B)
 MATERIALS.extend(EXTRA_PRINTS)
 
 
+# These were added after the machine animation frames in table 29. Keep
+# the older print and animation slots stable for their existing consumers.
+BOOK_AND_DOOR_PRINTS = (0x06C, 0x61E, 0x074, 0x075, 0xAB2, 0xAB4, 0xAB6, 0xAB8)
+BOOK_AND_DOOR_BANK = 245
+BOOK_AND_DOOR_TOKEN = 7950
+CASTLE_DOOR_PARTNERS = {0xAB2: 0xAB4, 0xAB4: 0xAB2, 0xAB6: 0xAB8, 0xAB8: 0xAB6}
+MAP_PRINTS[185] += tuple(CASTLE_DOOR_PARTNERS)
+MAP_PRINTS[43] = (0x61E,)  # The captain’s log in the three-Kong shipwreck.
+for map_id in (90, 91, 93, 94, 200):
+    MAP_PRINTS[map_id] = (0x06C,)
+for map_id in (203, 204, 205, 206, 207, 215):
+    MAP_PRINTS[map_id] += (0x06C, 0x074, 0x075)
+
+
+def book_and_door_payloads(rom, read):
+    partners = {0x074: 0x075, 0x075: 0x074, **CASTLE_DOOR_PARTNERS}
+    output = []
+    for material in BOOK_AND_DOOR_PRINTS:
+        assert not read(rom, 25, material_token(material))
+        raw = read(rom, 25, partners.get(material, material))
+        if material in (0x074, 0x075):  # One 64x64 I8 page per side of the fold.
+            assert len(raw) == 4096
+            output.append(b''.join(raw[p:p+64][::-1] for p in range(0, len(raw), 64)))
+        else:  # I4 covers and CI4 door tiles both pack two texels per byte.
+            assert len(raw) == 2048
+            output.append(bytes(((b & 15) << 4) | (b >> 4)
+                                for p in range(0, len(raw), 32) for b in raw[p:p+32][::-1]))
+    return output
+
+
 def material_token(material):
+    if material in BOOK_AND_DOOR_PRINTS:
+        return BOOK_AND_DOOR_TOKEN + BOOK_AND_DOOR_PRINTS.index(material)
     index = MATERIALS.index(material)
     return FIRST_TOKEN + index if index < COURSE_SLOT else 7900 + index - COURSE_SLOT
 
@@ -182,6 +215,9 @@ def helm_numeral(rom, read, material, pixels):
 def payloads(rom, read):
     header = Path(__file__).resolve().parents[1] / 'include' / 'mirror_world_prints.h'
     constants = dict(line.split(maxsplit=2)[1:] for line in header.read_text().splitlines() if line.startswith('#define '))
+    assert int(constants['MIRROR_BOOK_DOOR_BANK']) == BOOK_AND_DOOR_BANK
+    assert int(constants['MIRROR_BOOK_DOOR_TOKEN']) == BOOK_AND_DOOR_TOKEN
+    assert int(constants['MIRROR_BOOK_DOOR_COUNT']) == len(BOOK_AND_DOOR_PRINTS)
     assert int(constants['MIRROR_WORLD_TOKEN']) == FIRST_TOKEN
     assert int(constants['MIRROR_WORLD_COUNT']) == COURSE_SLOT
     assert int(constants['MIRROR_WORLD_BANK']) == FIRST_TOKEN - 8025

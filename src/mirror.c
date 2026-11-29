@@ -5,6 +5,13 @@
 s32 mirrorModeEnabled = 0;
 s32 mirrorEnabled(void) { return mirrorModeEnabled; }
 
+/* The opening logos can replay after Quit Game with Mirror Mode already on.
+ * Use the native projection and matching winding for this presentation and
+ * for the main menu, where the option itself can change mid-scene. */
+s32 mirrorSceneEnabled(void) {
+    return mirrorModeEnabled && CurrentMap != 40 && CurrentMap != 80;
+}
+
 typedef struct { u32 address, normal, mirrored; } MirrorPatch;
 static const MirrorPatch patches[] = {
     {0x806EA25C, 0x256CFFD3, 0x256C002D}, /* C-left orbit */
@@ -46,9 +53,7 @@ void mirrorSetEnabled(s32 value) {
 }
 
 s32 mirrorFileIndex(s32 format, s32 table, s32 index) {
-    /* Options can change while the main-menu actors are already loaded.
-     * Keep this entire scene native; adventure loads the selected bank. */
-    if (!mirrorModeEnabled || CurrentMap == 80 || index < 0) return -1;
+    if (!mirrorSceneEnabled() || index < 0) return -1;
     if (table == 1 && index < 221) return index;
     if (table == 4 && index < 695) return 221 + index;
     if (table == 5 && index < 236) return 916 + index;

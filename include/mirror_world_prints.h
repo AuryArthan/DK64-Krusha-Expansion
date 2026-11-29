@@ -7,3 +7,9 @@
 #define MIRROR_EXTRA_COUNT 29
 #define MIRROR_EXTRA_BANK 158
 #define MIRROR_EXTRA_TOKEN 7900
+/* Nine animated machine textures after the pickup flash. */
+#define MIRROR_MINE_DIAL_BANK 236
+#define MIRROR_SHED_TEXT_BANK (MIRROR_MINE_DIAL_BANK + 6)
+#define MIRROR_BOOK_DOOR_BANK 245
+#define MIRROR_BOOK_DOOR_COUNT 8
+#define MIRROR_BOOK_DOOR_TOKEN 7950

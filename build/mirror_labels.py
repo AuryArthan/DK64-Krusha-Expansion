@@ -42,6 +42,21 @@ def rules(table, model):
         uv[0xB7D] = 1024  # Krusha's copy of the world Golden Banana
     elif table != 4:
         return uv, swaps, panels
+    elif model == 0x50:
+        uv[0xB4B] = 992  # The K stencil has a full set of UVs on each face.
+    elif model == 0x71:
+        uv.update(dict.fromkeys((0x152, 0x153), 992))  # Mine speed buttons, lit and unlit.
+    elif model == 0x162:
+        uv[0x2B4] = 992  # The attic ON button shares its UVs with its lit frame.
+    elif model in (0x11B, 0x140, 0x141):
+        if model in (0x11B, 0x140):  # Blue R&D face.
+            pair(0xC58, 0xC5A, 2016)
+            pair(0xC5C, 0xC5E, 2016)
+        # 0x11B puts the purple print on the back with the same native UVs.
+        # Its lettering already reads correctly from that side in Mirror Mode.
+        if model == 0x141:
+            pair(0xAB2, 0xAB4, 2016)
+            pair(0xAB6, 0xAB8, 2016)
     elif model == 0x250:
         pair(0xE30, 0xE31)  # DK plaque split across Galleon’s underwater gate.
     elif model in (0x48, 0x28F):
@@ -93,6 +108,8 @@ def rules(table, model):
         first = 0xCE0 + 4*(model-0x147)
         pair(first, first+1, 1504)
         pair(first+2, first+3, 1504)
+    elif 0xAD <= model <= 0xB0:
+        uv[0x1BF + 2*(model-0xAD)] = 992  # KONG tiles above Tiny's cage
     elif 0xA4 <= model <= 0xA7:
         halves = [(0xBBD,0xBBE), (0xBBF,0xBC0), (0xBBC,0xBC1), (0xBC2,0xBC3)]
         pair(*halves[model-0xA4])
@@ -146,6 +163,31 @@ def fix_shared_corners(b, original, uses, edits):
 
 
 def correct_labels(data, table, model):
+    if (table, model) == (5, 0xE1):
+        # The DK skywriting comes from attachment points on the ending actor.
+        # Each point stores XYZ as floats, followed by its color.
+        out = bytearray(data)
+        base, _, _, extra = struct.unpack_from('>4I', data)
+        count_offset = 0x28 + extra - base + 12
+        count, = struct.unpack_from('>I', data, count_offset)
+        assert count_offset == 0xE8 and count == 48 and len(data) == 1016
+        for i in range(count):
+            point = count_offset + 4 + i * 16
+            x, = struct.unpack_from('>f', data, point)
+            struct.pack_into('>f', out, point, -x)
+        return bytes(out)
+    if (table, model) == (5, 0xD3):
+        # The instrument DK is a colored mesh. Reflect its local geometry and
+        # compensate the resulting second winding change inside the mirror view.
+        from mirror_assets import flip
+        out = bytearray(flip(data, 5)[0])
+        base, end = struct.unpack_from('>II', data)
+        first = 40 + struct.unpack_from('>I', data, 40+end-base)[0] - base
+        assert first == 1496 and len(data) == 1944
+        for v in range(40, first, 16):
+            x, = struct.unpack_from('>h', data, v)
+            struct.pack_into('>h', out, v, -x)
+        return bytes(out)
     if table == 4 and model in (0x98, 0xEC, 0x1D2):
         # Camera film and both DK race coins. Their billboard quad stores
         # four raw ST pairs after the frame descriptor. The HUD owns its quad.
@@ -198,7 +240,7 @@ def correct_labels(data, table, model):
                 material = arg
                 if arg in swaps:
                     struct.pack_into('>I', b, p+4, swaps[arg])
-            elif table == 4 and model in (0x11A, 0x11C) and arg-1 in swaps:
+            elif table == 4 and model in (0x11A, 0x11B, 0x11C, 0x140, 0x141) and arg-1 in swaps:
                 struct.pack_into('>I', b, p+4, swaps[arg-1]+1)
         elif (op == 0xD7 and (cmd & 255) == 0) or op == 0xFC:
             # Reset at the start of a new material, including untextured trim.
@@ -215,13 +257,19 @@ def correct_labels(data, table, model):
                     xs = {struct.unpack_from('>h', data, slots[i])[0] for i in slots_used}
                     assert xs in ({-9}, {3})
                     marked = xs == {3}
+                axis = 'u'
+                if marked and (table, model) == (4, 0x50):
+                    # On the two Z-facing stencils, T runs across the face
+                    # and S runs up the side. Keep their native sideways K.
+                    if len({struct.unpack_from('>h', data, slots[i]+4)[0] for i in slots_used}) == 1:
+                        axis = 'v'
                 for slot in slots_used:
                     v = slots[slot]
                     uses.setdefault(v, []).append((p,slot,marked))
                     if not marked:
                         continue
                     seen.add(material)
-                    edit = ('u', uv[material]) if material in uv else (panel,0)
+                    edit = (axis, uv[material]) if material in uv else (panel,0)
                     prior_edit = edits.setdefault(v, edit)
                     assert prior_edit == edit
                 if marked and panel:
@@ -231,9 +279,9 @@ def correct_labels(data, table, model):
     fix_shared_corners(b, data, uses, edits)
     assert seen == selected, (table, model, seen, uv, panels)
     for v, (kind, extent) in edits.items():
-        offset = v + (8 if kind == 'u' else 4 if kind == 'helm_back' else 0)
+        offset = v + {'u': 8, 'v': 10, 'helm_back': 4}.get(kind, 0)
         old, = struct.unpack_from('>h', data, offset)
-        if kind == 'u':
+        if kind in ('u', 'v'):
             value = extent - old
         elif kind == 'helm_back':
             value = -old

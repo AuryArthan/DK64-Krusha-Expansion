@@ -31,6 +31,8 @@ int krushaRecruitmentKeyCollectible(unsigned int file,unsigned int owner,unsigne
 int krushaRecruitmentKeyHidden(int map,int object_id);
 int krushaRecruitmentKeyContact(short runtime_id,unsigned char player,unsigned short type);
 void krushaRecruitmentKeyOwner(short map,short object_id,unsigned char* flags);
+void krushaKeyFlashTick(void);
+int krushaKeyTurnImage(int owner, int frame);
 int krushaRecruitmentKeyEffect(short type);
 int krushaRecruitmentKeyModel(int type,int mirror);
 int krushaRecruitmentKeyPresent(void* prop);

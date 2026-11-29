@@ -50,3 +50,29 @@ void krushaPlayScream(void) {
     krushaNativeStartSound(&right_bank, 1, 32767, 127, 1.0f, 0, &krushaScreamRightHandle);
     osSetThreadPri(0, 0xA);
 }
+
+/* Private version of the native metal impact for the prison key contacts.
+ * build/prison_tap.py shortens its waveform without retuning the ringing.
+ * Shorten the original decay envelope by the same source-duration ratio. */
+static ALEnvelope tap_envelope = {0, 173468, 0, 127, 0};
+static ALKeyMap tap_key = {.keyBase = 46};
+static ALWaveTable tap_wave = {
+    (u8*)0x02118000, 240 * 9, AL_ADPCM_WAVE, 1, {.adpcmWave = {0, 0}}
+};
+static ALSound prison_tap = {&tap_envelope, &tap_key, &tap_wave, 64, 107, 1};
+static ALInstrument tap_instrument = {.soundCount = 1, .soundArray = {&prison_tap}};
+static ALBank tap_bank = {
+    .instCount = 1, .flags = 1, .sampleRate = 22050, .instArray = {&tap_instrument}
+};
+
+void krushaPlayPrisonTap(u16 volume) {
+    ALBank* bank = *(ALBank**)0x8076D1F8;
+    ALSound* original = bank->instArray[0]->soundArray[0x8B - 1];
+    u8 room_reverb = *(u8*)0x8077058E;
+    u8 mix = room_reverb >= 0x15 ? room_reverb * 100 / 255 : 0;
+    osSetThreadPri(0, 0x1A);
+    tap_wave.waveInfo.adpcmWave.book = original->wavetable->waveInfo.adpcmWave.book;
+    /* Previous tuning 1.08 multiplied by 2^(-4/12). */
+    krushaNativeStartSound(&tap_bank, 1, volume, 63, 0.85719654f, mix, 0);
+    osSetThreadPri(0, 0xA);
+}

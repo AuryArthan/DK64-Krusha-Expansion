@@ -468,6 +468,8 @@ if os.path.getsize(newROMName) > 64 * 1024 * 1024:
 # Embed the supplied recording after all game pointer tables and resident code.
 from scream_asset import appendScream
 appendScream(newROMName)
+from prison_tap import append_prison_tap
+append_prison_tap(newROMName)
 appendBarrelAssets(newROMName)
 from recruitment_room import patch_native_aliases
 patch_native_aliases(newROMName)
