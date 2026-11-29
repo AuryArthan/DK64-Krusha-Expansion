@@ -38,9 +38,9 @@ Each main world **and DK Isles** holds three Golden Bananas for him. A silver-ha
 
 Your first victory over K. Rool unlocks a surprise back on DK Isles.
 
-| A beaver can still get ya | A blueprint payday at Snide’s HQ |
+| A blueprint payday at Snide’s HQ | A beaver can still get ya |
 | --- | --- |
-| <img src="docs/screenshots/japes-cage-bazooka.png" width="384" alt="Krusha fires a lime-green round toward a caged Golden Banana, with a silver bunch on the roof."> | <img src="docs/screenshots/snides-reward.png" width="384" alt="Krusha celebrating a Golden Banana at Snide’s counter"> |
+| <img src="docs/screenshots/snides-reward.png" width="384" alt="Krusha celebrating a Golden Banana at Snide’s counter"> | <img src="docs/screenshots/japes-cage-bazooka.png" width="384" alt="Krusha fires a lime-green round toward a caged Golden Banana, with a silver bunch on the roof."> |
 
 ## Play your way
 

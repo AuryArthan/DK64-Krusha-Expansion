@@ -36,6 +36,10 @@ Two past bugs make good regression targets. A state that moved Chunky directly f
 
 Testing has concentrated on emulated Adventure mode. Physical N64 hardware, the full multiplayer mode and a complete start-to-111% playthrough remain unverified.
 
+## v1.1.1 verification
+
+The public source builds the same ROM as the approved two-tap release candidate. In standalone Mupen64Plus, all five colored keys played both metallic taps and their echoes. The lock-opening chime followed each turn. Start worked again after Primitive Roar finished. [Release fingerprints](releases/v1.1.1.json)
+
 ## v1.1.0 verification
 
 The release ROM matches the build used to test Big Klump beside Candy’s in Crystal Caves. Across three approaches in standalone Mupen64Plus, his torso stayed outside the shop. Krusha could still enter Candy’s, and Big Klump also steered around the Factory tower. The release patch reproduces that ROM from the clean USA input. [Release fingerprints](releases/v1.1.0.json)
