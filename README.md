@@ -6,6 +6,11 @@
 
 **[Download the latest published BPS patch](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/latest/download/DK64-Krusha-Expansion.bps)** · [How to play](#how-to-play) · [Build and modify the hack](CONTRIBUTING.md)
 
+<p align="center">
+  <a href="https://youtu.be/FK7hL83N58M"><img src="docs/screenshots/gameplay-highlights.png" width="480" alt="Watch Krusha Expansion gameplay highlights on YouTube"></a><br>
+  <a href="https://youtu.be/FK7hL83N58M"><strong>▶ Watch gameplay highlights on YouTube</strong></a> · 3:41 · Minor spoilers
+</p>
+
 ## Five Kongs, five keys
 
 Look for the small prison offshore. The prisoner has a rather questionable story about how he got there. His cage has five colored locks. Each original Kong can find a matching key on DK Isles once that Kong is free. Check **Colored Keys** in the pause menu to see whose key is still out there.
