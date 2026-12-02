@@ -36,6 +36,10 @@ Two past bugs make good regression targets. A state that moved Chunky directly f
 
 Testing has concentrated on emulated Adventure mode. Physical N64 hardware, the full multiplayer mode and a complete start-to-111% playthrough remain unverified.
 
+## v1.1.2 verification
+
+In standalone Mupen64Plus, Krusha bought his bazooka from Funky, DK bought his bongos from Candy, and Diddy bought Chimpy Charge from Cranky. Each sale deducted the displayed price in 4:3 and mirrored widescreen. Declining Funky’s offer kept Krusha’s 26 coins and left the bazooka locked. A clean build from the publication source and the release BPS both reproduced the reviewed ROM byte for byte. [Release fingerprints](releases/v1.1.2.json)
+
 ## v1.1.1 verification
 
 The public source builds the same ROM as the approved two-tap release candidate. In standalone Mupen64Plus, all five colored keys played both metallic taps and their echoes. The lock-opening chime followed each turn. Start worked again after Primitive Roar finished. [Release fingerprints](releases/v1.1.1.json)
