@@ -84,3 +84,5 @@ mainASMFunctionJump:
 .include "asm/objects.asm"
 .endarea
 .close
+
+.include "asm/shop_hud.asm"

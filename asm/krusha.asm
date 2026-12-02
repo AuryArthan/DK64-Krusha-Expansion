@@ -179,7 +179,6 @@ m3NativeShopControl:
     NOP
 
 .definelabel m3NativePurchaseText, 0x8070E750
-.definelabel m3NativeShopAnimation, 0x80614E78
 
 m3NativeKasplatInit:
     LUI v0, 0x8080

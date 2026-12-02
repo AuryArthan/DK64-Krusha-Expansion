@@ -163,6 +163,19 @@ def fix_shared_corners(b, original, uses, edits):
 
 
 def correct_labels(data, table, model):
+    if (table, model) == (1, 25):
+        # Both drums use material 0x343 in one draw. Only the upright bass
+        # drum needs correction. Its eight unshared vertices follow the snare.
+        out = bytearray(data)
+        base = struct.unpack_from('>I', data, 0x38)[0] + 0x78C0
+        for i, (height, expected_u) in enumerate(zip(
+                (10, 10, 2, 29, 48, 56, 48, 29),
+                (864, 128, 512, -32, 128, 480, 864, 1024))):
+            vertex = base + 16 * i
+            assert struct.unpack_from('>h', data, vertex + 2)[0] == height
+            assert struct.unpack_from('>h', data, vertex + 8)[0] == expected_u
+            struct.pack_into('>h', out, vertex + 8, 992 - expected_u)
+        return bytes(out)
     if (table, model) == (5, 0xE1):
         # The DK skywriting comes from attachment points on the ending actor.
         # Each point stores XYZ as floats, followed by its color.

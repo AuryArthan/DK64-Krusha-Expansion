@@ -52,18 +52,16 @@ s32 krushaBuildActorBones(void* actor_ptr) {
         *root_y = y;
         return result;
     }
+    /* Funky frames the weapon demonstration for the native player scale. */
     s32 enlarge = (type == 7 && actor_ptr == Player) ||
         (type == 316 && *(u16*)*(u8**)(actor + 0x174) == 7 && CurrentMap!=216);
     extern f32 krushaPrisonVisualScale(void*);
     f32 factor=krushaPrisonVisualScale(actor_ptr);
-    if (factor==1 && enlarge && krushaEnabled() && DetectAdventure()) factor=1.1f;
+    if (factor==1 && enlarge && CurrentMap!=1 && krushaEnabled() && DetectAdventure()) factor=1.1f;
     if (factor==1) {
-        if (CurrentMap==216 && type==334) {
-            s32 result=vanillaBuildActorBones(actor_ptr);
-            krushaPrisonKeyBones(actor_ptr);
-            return result;
-        }
-        return vanillaBuildActorBones(actor_ptr);
+        s32 result=vanillaBuildActorBones(actor_ptr);
+        if (CurrentMap==216 && type==334) krushaPrisonKeyBones(actor_ptr);
+        return result;
     }
     f32* matrix = (f32*)(actor + 0xC);
     f32 saved[3][3];

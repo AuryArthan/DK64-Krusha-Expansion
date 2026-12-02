@@ -14,6 +14,11 @@ s32 mirrorSceneEnabled(void) {
 
 typedef struct { u32 address, normal, mirrored; } MirrorPatch;
 static const MirrorPatch patches[] = {
+    /* A developed photo is five 32-pixel tiles across. Read the same 160
+     * source pixels right-to-left to compensate the photo card's reflection. */
+    {0x80700010, 0x265200A0, 0x265201DE}, /* first source column 80 -> 239 */
+    {0x80700020, 0x01B22821, 0x024D2823}, /* tile stride +32 -> -32 pixels */
+    {0x806FFEE8, 0x028E7821, 0x028E7823}, /* column within the tile */
     {0x806EA25C, 0x256CFFD3, 0x256C002D}, /* C-left orbit */
     {0x806EA2C8, 0x256C002D, 0x256CFFD3}, /* C-right orbit */
     {0x80657F2C, 0x0044082A, 0x0082082A}, /* mirrored chunk bounds */

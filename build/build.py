@@ -99,6 +99,7 @@ subprocess.run([ARMIPS, "asm/main.asm", "-definelabel", "RECRUITMENT_QA", str(in
 from campaign_data import maps as campaignMaps, balloons as campaignBalloons, area as campaignArea
 from completion_crates import patch_setup as patchCompletionCrates
 from native_pickup_adjustments import patch_setup as patchNativePickups
+from m3_progress import patch_weapon_demo, patch_weapon_camera
 file_dict = []
 for mid in campaignMaps():
     if mid==7:continue
@@ -108,6 +109,10 @@ for mid in campaignMaps():
     if campaignBalloons(mid):
         file_dict.append({"name":f"M5 map{mid} balloon paths","pointer_table_index":15,"file_index":mid,"source_file":f"bin/M5Paths{mid}.bin","patcher":lambda name,mid=mid:patchM2Paths(name,mid),"do_not_compress":True})
 file_dict += [
+	{"name":"Funky purchase camera", "pointer_table_index":8, "file_index":1,
+	 "source_file":"bin/FunkyCamera.bin", "patcher":patch_weapon_camera},
+	{"name":"Krusha native weapon demonstration", "pointer_table_index":13, "file_index":0,
+	 "source_file":"bin/WeaponDemo.bin", "patcher":patch_weapon_demo},
 	{"name":"M4 cave reward", "pointer_table_index":9, "file_index":33,
 	 "source_file":"bin/M4CaveSetup.bin", "patcher":patchM4Cave},
 	{"name":"M2 Japes balloon paths", "pointer_table_index":15, "file_index":7,

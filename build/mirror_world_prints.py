@@ -53,7 +53,7 @@ FIRST_TOKEN = 8122  # 97 in private table 29, following the hint-door frames
 COURSE_SLOT = len(MATERIALS)
 BLOCKS = tuple(range(0x397, 0x3AA))
 TRACK_BLOCKS = (*BLOCKS[:-1], 0x3CD, 0x3CE, 0x3CF, 0x3D0, 0xAB1, 0xABA)
-MAP_PRINTS[26] += BLOCKS
+MAP_PRINTS[26] += (*BLOCKS, 0x3B1)  # Factory miniature tire arch.
 MAP_PRINTS[27] += (0x3A0, 0x3A1, 0x3A6, 0x3A8, 0x3CD, 0x3CE, 0x3CF, 0x3D0)
 MAP_PRINTS[185] += TRACK_BLOCKS
 MAP_PRINTS[25] = (0x325, 0x338)  # Music stand and Nintendo console label.
@@ -68,7 +68,7 @@ MATERIALS.extend(EXTRA_PRINTS)
 
 # These were added after the machine animation frames in table 29. Keep
 # the older print and animation slots stable for their existing consumers.
-BOOK_AND_DOOR_PRINTS = (0x06C, 0x61E, 0x074, 0x075, 0xAB2, 0xAB4, 0xAB6, 0xAB8)
+BOOK_AND_DOOR_PRINTS = (0x06C, 0x61E, 0x074, 0x075, 0xAB2, 0xAB4, 0xAB6, 0xAB8, 0x3B1)
 BOOK_AND_DOOR_BANK = 245
 BOOK_AND_DOOR_TOKEN = 7950
 CASTLE_DOOR_PARTNERS = {0xAB2: 0xAB4, 0xAB4: 0xAB2, 0xAB6: 0xAB8, 0xAB8: 0xAB6}
@@ -86,7 +86,10 @@ def book_and_door_payloads(rom, read):
     for material in BOOK_AND_DOOR_PRINTS:
         assert not read(rom, 25, material_token(material))
         raw = read(rom, 25, partners.get(material, material))
-        if material in (0x074, 0x075):  # One 64x64 I8 page per side of the fold.
+        if material == 0x3B1:  # Sidewall of the miniature Factory race arch.
+            assert len(raw) == 64 * 32 * 2
+            output.append(reflect_rgba(raw, 64))
+        elif material in (0x074, 0x075):  # One 64x64 I8 page per side of the fold.
             assert len(raw) == 4096
             output.append(b''.join(raw[p:p+64][::-1] for p in range(0, len(raw), 64)))
         else:  # I4 covers and CI4 door tiles both pack two texels per byte.

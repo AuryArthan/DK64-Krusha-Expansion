@@ -129,11 +129,24 @@ def patch_setup(filename,mid=7):
     additions=bytearray()
     for p in balloons(mid):
         assert p['spawner_id'] not in actor_ids
-        rec=bytearray(template);struct.pack_into('>3f',rec,0,*p['xyz']);struct.pack_into('>II',rec,16,p['path_id'],3)
+        rec=bytearray(template);struct.pack_into('>3f',rec,0,*p['xyz']);struct.pack_into('>II',rec,16,p['path_id'],6)
         # K.Rool balloon147 is excluded from native permanent-flag allocation.
         # Only the explicitly identified Japes instances use the private handler.
         struct.pack_into('>HH',rec,50,147-16,p['spawner_id']);additions+=rec
     path.write_bytes(struct.pack('>I',n+len(rows(mid)))+original+extra+tail[:offset]+struct.pack('>I',actors+len(balloons(mid)))+actor_data+additions+tail[offset+4+actors*56:])
+
+# Half-axes of the four-point native spline, in world units. The corners
+# stay symmetric about the approved spawn. Turn the narrower routes along
+# their walls; the first Factory balloon banks between the floor and girders.
+BALLOON_AXES = {
+    'FA-A01': ((-46, 35, 39), (-50, -16, -46)),
+    'FA-A02': ((78, 0, -45), (25, 0, 43)),
+    'GA-A01': ((-53, 0, 113), (-14, 0, -6)),
+    'GA-A02': ((-52, 0, 74), (-41, 0, -29)),
+    'CV-A01': ((0, 0, 125), (-15, 0, 0)),
+    'CV-A02': ((100, 0, 9), (-3, 0, 40)),
+    'CC-A02': ((10, 0, 110), (-30, 0, 3)),
+}
 
 def patch_paths(filename,mid=7):
     path=Path(filename);data=path.read_bytes();count=struct.unpack_from('>H',data)[0]
@@ -146,8 +159,10 @@ def patch_paths(filename,mid=7):
     for p in balloons(mid):
         assert p['path_id']<26 and p['path_id'] not in ids
         extra+=struct.pack('>3H',p['path_id'],4,0)
-        for dx,dz in [(-45,-25),(45,-25),(45,25),(-45,25)]:
-            x,y,z=p['xyz'];extra+=struct.pack('>4hBB',0,round(x+dx),round(y),round(z+dz),1,0)
+        u, v = BALLOON_AXES.get(p['label'], ((90, 0, 0), (0, 0, 50)))
+        for a,b in ((-1,-1),(1,-1),(1,1),(-1,1)):
+            xyz = [round(center + a*du + b*dv) for center,du,dv in zip(p['xyz'],u,v)]
+            extra += struct.pack('>4hBB',0,*xyz,1,0)
     path.write_bytes(struct.pack('>H',count+len(balloons(mid)))+data[2:]+extra)
 
 def payloads(rom):

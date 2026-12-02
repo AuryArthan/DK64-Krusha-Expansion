@@ -30,7 +30,8 @@ u32 krushaRoarCost = 1;
 static u8* active_player;
 static s32 active_map;
 static u32 started;
-static u32 ready_at;
+static u32 cooldown_start;
+static u8 cooling_down;
 static s32 cooldown_map = -1;
 static u32 saved_scene_bits;
 static u32 saved_performer_bit;
@@ -64,7 +65,7 @@ static s32 isKrusha(void) {
 }
 
 u8 krushaRoarStart(void) {
-    if (!isKrusha() || active_player || frame() < ready_at || CutsceneActive ||
+    if (!isKrusha() || active_player || (cooling_down && frame() - cooldown_start < 15) || CutsceneActive ||
         CurrentMap == 1 || CurrentMap == 5 || CurrentMap == 15 || CurrentMap == 25 ||
         Player->held_actor || Player->control_state == 0x67) return 0;
     if (!(MovesBase[5].instrument_bitfield&1) || MovesBase[5].instrument_energy < krushaRoarCost) {
@@ -146,21 +147,23 @@ void krushaRoarControl(void) {
         restoreBackdrop();
         unkSizeFunction(current); // Native return to appropriate ground/water state.
         active_player = 0;
-        ready_at = frame() + 15;
+        cooldown_start = frame();
+        cooling_down = 1;
     }
 }
 
 void krushaRoarTick(void) {
-    if (CurrentMap != cooldown_map) {
+    /* Unsigned elapsed time also expires the cooldown after a same-map respawn. */
+    if (CurrentMap != cooldown_map || (cooling_down && frame() - cooldown_start >= 15)) {
         cooldown_map = CurrentMap;
-        ready_at = 0;
+        cooling_down = 0;
     }
     if (active_player && (Player != (void*)active_player || CurrentMap != active_map ||
                           Character != 5 || active_player[0x154] != 0x67)) {
         krushaRoarStageEnd();
         restoreBackdrop();
         active_player = 0;
-        ready_at = 0;
+        cooling_down = 0;
     } else if (active_player) {
         holdBackdrop();
         krushaRoarStageTick(frame() - started);

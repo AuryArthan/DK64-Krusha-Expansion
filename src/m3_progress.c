@@ -7,7 +7,6 @@ extern int saveNativePackedRead(int,u8,u8,u8);
 extern void m3NativeShopPurchase(void*,void*);
 extern void m3NativeShopControl(void*,void*,int);
 extern void* m3NativePurchaseText(int,int,int);
-extern void m3NativeShopAnimation(void*,int);
 extern void krushaPlayActorAnimation(void*,int);
 extern void krushaPlayRawAnimation(void*,int,f32,f32);
 extern void krushaAnimationSpeed(void*,f32,f32);
@@ -139,7 +138,8 @@ void m3FindPurchase(void* menu, void* progress, int first) {
 void m3ShopPurchase(void* menu, void* progress) {
     u8* data=menu;
     void (*change)(int,u8,s16)=(void*)0x806F91B4;
-    if (active()) {
+    int krusha=active();
+    if (krusha) {
         int price=*(s16*)(data+4);
         if ((s8)data[0xB]<0 || price<0 || price>MovesBase[5].coins) return;
         if (CurrentMap==25 && data[0xB]==4 && data[0x11]==1) {
@@ -154,6 +154,11 @@ void m3ShopPurchase(void* menu, void* progress) {
         }
         if (data[0xB]==2 && data[0x11]==1) {
             if (krushaProgressRead(file(),KRUSHA_GUN_BIT,1)) return;
+            /* The native map-local cutscene bank owns this list until exit.
+             * Shops prevent tagging. Only the first rail of sale 2 differs. */
+            u8* cameras=*(u8**)0x807F5BE0;
+            s16* sale=*(s16**)(cameras + 2*12 + 4);
+            sale[0]=17;
             krushaProgressWrite(file(),KRUSHA_GUN_BIT,1,1);
         }
     }
@@ -161,7 +166,7 @@ void m3ShopPurchase(void* menu, void* progress) {
      * writes the selected sixth record; global upgrades still update five,
      * and our frame adapter mirrors only their shared upgrade bits. */
     m3NativeShopPurchase(menu,progress);
-    if (active()) {
+    if (krusha) {
         /* Mirror the native shared grants before filling Krusha's stock. */
         m3ProgressTick();
         if (data[0xB]==2 || data[0xB]==3 || data[0xB]==4) {
@@ -193,11 +198,6 @@ static void celebration(void* actor) {
     krushaPlayRawAnimation(actor,0x2AA,22.0f,0.0f);
     krushaAnimationSpeed(actor,1.2f,0.0f);
     krushaActorAnimationSpeed(actor,0.5f,0.0f);
-}
-
-void m3ShopAnimation(void* actor,int animation) {
-    if (active() && CurrentMap==1 && actor==(void*)Player) celebration(actor);
-    else m3NativeShopAnimation(actor,animation);
 }
 
 void m3ShopInstrument(void) {

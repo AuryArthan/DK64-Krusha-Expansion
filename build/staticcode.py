@@ -48,10 +48,21 @@ def patchStaticCode(filename):
 		# Clear only its unreachable body, retaining offsets and overlay slot size.
 		fh.seek(0x8060B7F8 - 0x805FB300)
 		fh.write(bytes(0x8060B84C - 0x8060B7F8))
-		# Title renderer is also replaced completely. Retain its entry hook and
-		# all overlay offsets, freeing compression headroom only in dead code.
+		# Keep the replaced title renderer’s entry hook. Its former body is
+		# bounded space for the shop hook with zero padding for compression.
 		fh.seek(0x8071376C - 0x805FB300)
 		fh.write(bytes(0x807138A4 - 0x8071376C))
+
+		# The shop HUD constructor lives in the retired title body above.
+		# armips bounds it to that space and resolves the resident option flag.
+		shop_hud = Path("obj/shop-hud.bin").read_bytes()
+		assert len(shop_hud) <= 0x807138A4 - 0x8071376C
+		fh.seek(0x8071376C - 0x805FB300)
+		fh.write(shop_hud)
+		fh.seek(0x806FA664 - 0x805FB300)
+		assert fh.read(4) == bytes.fromhex("0c1be612")
+		fh.seek(-4, 1)
+		fh.write((0x0C000000 | ((int(symbols['mirrorshophudinit'], 16) >> 2) & 0x03FFFFFF)).to_bytes(4, "big"))
 
 		# Native EEPROM writer: desired data was already snapshotted by the
 		# preceding memcpy. Replace ONLY its local old-device comparison copy.

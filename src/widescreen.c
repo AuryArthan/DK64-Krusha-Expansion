@@ -209,13 +209,10 @@ void widescreenOrtho(Mtx* matrix, f32 left, f32 right, f32 bottom, f32 top,
     widescreenNativeOrtho(matrix, left, right, bottom, top, near, far, scale);
 }
 
-Gfx* widescreenWater(Gfx* dl) {
+static Gfx* fullViewportTint(Gfx* first, Gfx* dl) {
     static Mtx projection[2] __attribute__((aligned(16)));
-    Gfx* first = dl;
-    dl = widescreenNativeWater(dl);
     if (!active()) return dl;
-    /* Water tint is viewport coverage, not artwork. Keep its native colour,
-     * depth-dependent alpha and smoothing; replace only its HUD projection. */
+    /* Native underwater and weather tints share the full viewport projection. */
     Mtx* matrix = &projection[*(u8*)0x807444FC & 1];
     s32 prepared = 0;
     for (Gfx* cmd = first; cmd < dl; cmd++) {
@@ -229,6 +226,15 @@ Gfx* widescreenWater(Gfx* dl) {
         }
     }
     return dl;
+}
+
+Gfx* widescreenWater(Gfx* dl) {
+    return fullViewportTint(dl, widescreenNativeWater(dl));
+}
+
+static Gfx* widescreenWeather(Gfx* dl, void* intensity) {
+    Gfx* (*native)(Gfx*, void*) = (void*)0x8068D264;
+    return fullViewportTint(dl, native(dl, intensity));
 }
 
 static Gfx* maskSides(Gfx* dl, s32 player) {
@@ -396,11 +402,13 @@ static Gfx* searchlight(Gfx* dl, void* actor_ptr) {
 }
 
 void widescreenQueue(void* draw, void* actor, u8 layer) {
-    /* The same overlay addresses have other meanings in other maps. */
-    if (active() && (CurrentMap == 27 || CurrentMap == 185) &&
-        draw == (void*)0x8002CBEC) draw = raceMap;
-    if (active() && (CurrentMap == 103 || (CurrentMap >= 138 && CurrentMap <= 140)) &&
-        draw == (void*)0x8002CC08) draw = searchlight;
+    if (active()) {
+        /* Race and searchlight callbacks live in map-specific overlays. */
+        if (draw == (void*)0x8068D264) draw = widescreenWeather;
+        else if (draw == (void*)0x8002CBEC && (CurrentMap == 27 || CurrentMap == 185)) draw = raceMap;
+        else if (draw == (void*)0x8002CC08 && (CurrentMap == 103 ||
+                 (CurrentMap >= 138 && CurrentMap <= 140))) draw = searchlight;
+    }
     widescreenNativeQueue(draw, actor, layer);
 }
 
@@ -421,24 +429,29 @@ static void installCall(u32 address, void* function) {
 void widescreenTick(void) {
     static s32 installed;
     if (!installed) {
-        install(0x80006DE4, widescreenOrtho);
-        install(0x8070F2FC, widescreenSpriteRect);
-        install(0x806FF144, widescreenCameraMask);
-        install(0x80701CA0, widescreenWater);
-        install(0x806FF75C, widescreenSniperMask);
-        install(0x806FFB2C, widescreenShutterMask);
-        install(0x8068C350, widescreenQueue);
-        install(0x8068DC54, widescreenCounter);
-        install(0x806FD490, widescreenText);
-        install(0x80006050, widescreenPerspective);
-        install(0x806F9D8C, widescreenHUDCounter);
-        install(0x806FA1A4, widescreenHUDGroup);
-        install(0x806F9B64, krushaGBHUDInit);
-        install(0x8071BE04, widescreenHUDIcon);
-        install(0x807085D0, widescreenHealth);
-        install(0x806AB4EC, widescreenPauseSprite);
-        install(0x806AB808, widescreenPauseCounter);
-        install(0x806AA09C, widescreenPauseFraction);
+        static const struct { u32 address; void* draw; } hooks[] = {
+            {0x80006DE4, widescreenOrtho},
+            {0x8070F2FC, widescreenSpriteRect},
+            {0x806FF144, widescreenCameraMask},
+            {0x80701CA0, widescreenWater},
+            {0x806FF75C, widescreenSniperMask},
+            {0x806FFB2C, widescreenShutterMask},
+            {0x8068C350, widescreenQueue},
+            {0x8068DC54, widescreenCounter},
+            {0x806FD490, widescreenText},
+            {0x80006050, widescreenPerspective},
+            {0x806F9D8C, widescreenHUDCounter},
+            {0x806FA1A4, widescreenHUDGroup},
+            {0x806F9B64, krushaGBHUDInit},
+            {0x8071BE04, widescreenHUDIcon},
+            {0x807085D0, widescreenHealth},
+            {0x806AB4EC, widescreenPauseSprite},
+            {0x806AB808, widescreenPauseCounter},
+            {0x806AA09C, widescreenPauseFraction},
+        };
+        for (u32 i = 0; i < sizeof(hooks) / sizeof(hooks[0]); i++) {
+            install(hooks[i].address, hooks[i].draw);
+        }
         /* Only the two pause-melon image callsites; leave other images alone. */
         installCall(0x806A96FC, widescreenPauseMelon);
         installCall(0x806A9790, widescreenPauseMelon);
