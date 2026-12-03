@@ -55,6 +55,10 @@ Two past bugs make good regression targets. A state that moved Chunky directly f
 
 Testing has concentrated on emulated Adventure mode. Physical N64 hardware, the full multiplayer mode and a complete start-to-111% playthrough remain unverified.
 
+## v1.1.3 verification
+
+A clean checkout reproduced the tested USA ROM and BPS byte for byte. The full gameplay regression suite passed on that ROM, including Funky’s first sale, Candy’s lesson, and the first roar after a same-map death. All 189 ground pickups matched the campaign data. Krusha collected each of the four raised Bananaport bunches for five bananas in its own world. [Release fingerprints](releases/v1.1.3.json)
+
 ## v1.1.2 verification
 
 In standalone Mupen64Plus, Krusha bought his bazooka from Funky, DK bought his bongos from Candy, and Diddy bought Chimpy Charge from Cranky. Each sale deducted the displayed price in 4:3 and mirrored widescreen. Declining Funky’s offer kept Krusha’s 26 coins and left the bazooka locked. A clean build from the publication source and the release BPS both reproduced the reviewed ROM byte for byte. [Release fingerprints](releases/v1.1.2.json)

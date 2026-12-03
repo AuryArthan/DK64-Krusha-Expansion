@@ -1,0 +1,11 @@
+{
+  "version": "v1.1.3",
+  "input": "Donkey Kong 64 (USA), big-endian",
+  "input_sha1": "cf806ff2603640a748fca5026ded28802f1f4a50",
+  "rom_sha256": "92d17d18c196e1bf8897575181e3a963c348c8ad0e73f1c19d7a84a654a122f3",
+  "bps_filename": "DK64-Krusha-Expansion.bps",
+  "bps_sha256": "f76cfc1bdbf6d33a54d4ab4ae90c0d18f84793e54816f179915b75a26c44e3c2",
+  "upstream_commit": "e9ca72f5070c7e4bad69d37382c5a0798b06462f",
+  "original_gameplay_commit": "9e6d31a3ee7568b47a3e8562a0da2e79a735b9ea",
+  "publication_gameplay_commit": "1f5b6ba5577e26ce725af40d41393ef686b7d262"
+}
