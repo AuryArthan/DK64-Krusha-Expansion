@@ -1,0 +1,299 @@
+#!/usr/bin/env python3
+"""Cold-boot gameplay regressions for Primitive Roar and Krusha's first shop visits."""
+import argparse
+import binascii
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'build'))
+from campaign_data import area
+
+ISLES, KRUSHA, ROARING = 34, 5, 103
+EQUIP_CLIP, ROAR_CLIP = 1697, 682
+IDLE = (12, 13)
+
+
+def field(record, start, width, value=None):
+    """Native packed save fields are little-bit-first inside big-endian words."""
+    result = 0
+    for bit in range(width):
+        word, shift = divmod(start + bit, 32)
+        pos = word * 4
+        raw = int.from_bytes(record[pos:pos + 4], 'big')
+        result |= ((raw >> shift) & 1) << bit
+        if value is not None:
+            raw = (raw & ~(1 << shift)) | (((value >> bit) & 1) << shift)
+            record[pos:pos + 4] = raw.to_bytes(4, 'big')
+    return result
+
+
+def normal_fixture(seed, owns_roar):
+    data = bytearray(seed.read_bytes())
+    if len(data) != 2048 or data[2032:2038] != b'K14.0\0':
+        raise ValueError('Expected a K14.0 native Adventure EEPROM')
+    found = False
+    for offset in range(0, 4 * 492, 492):
+        rec = data[offset:offset + 492]
+        if field(rec, 3866, 2) != 0 or not field(rec, 3819, 1):
+            continue
+        if binascii.crc32(rec[:488]) != int.from_bytes(rec[488:], 'big'):
+            raise ValueError('Invalid file 1 EEPROM checksum')
+        found = True
+        field(rec, 2500 + 496, 11, 0x7ff)  # five keys, five locks, rescued
+        field(rec, 2500 + 507, 1, 0)  # bazooka
+        field(rec, 2500 + 508, 1, int(owns_roar))
+        field(rec, 2500 + 488, 8, 6)  # wallet
+        field(rec, 2500 + 433 + 5 * 7, 1, 0)  # unclaimed Isles Klump reward
+        # Normal Funky stock requires Japes to have been visited. The map
+        # shortcut bypasses the lobby portal which would normally set this flag.
+        rec[0x1c5 // 8] |= 1 << (0x1c5 % 8)
+        for flag in (0x175, 0x176):
+            rec[flag // 8] &= ~(1 << (flag % 8))  # first shop introductions
+        rec[488:] = binascii.crc32(rec[:488]).to_bytes(4, 'big')
+        data[offset:offset + 492] = rec
+    if not found:
+        raise ValueError('Expected an active Adventure in file 1')
+    return data
+
+
+def until(description, predicate, timeout=60):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        st = d.status()
+        if predicate(st):
+            return st
+        d.cmd(wait=.1)
+    raise RuntimeError(f'{description} timed out: {d.status()}')
+
+
+def ready(st, mid):
+    return st['map'] == mid and st['frame'] > 90 and st.get('player', {}).get('state') in IDLE
+
+
+def tag_and_start():
+    menu = menus.root(d)
+    menus.select(d, menu, 4, 1)
+    d.press('Shift_L', .25, .6)
+    menus.ready(d, menu, 9)
+    options.set_value(d, menu, 1, 1, symbols, None, lambda page: menus.ready(d, menu, page))
+    d.press('Control_L', .25, .6)
+    menus.ready(d, menu, 1)
+    menus.files(d, menu)
+    menus.preview(d, menu, 0)
+    d.press('Shift_L', .3, 1)
+    until('ordinary Adventure on DK Isles', lambda st: ready(st, ISLES))
+    d.press('a', .2, .8)
+    d.check('ordinary Tag Anywhere selects rescued Krusha outside Speed Mode',
+            d.status()['character'] == KRUSHA and not d.mem(symbols['storyskip'], 'u8'))
+
+
+def transition(mid):
+    if d.status()['map'] != mid:
+        d.cmd(fixture_map=mid)
+    until(f'map {mid}', lambda st: ready(st, mid))
+
+
+def input_combo(key):
+    d.cmd(down=['z'], wait=0)
+    try:
+        d.wait_frames(4)
+        d.cmd(down=[key], wait=0)
+        d.wait_frames(3)
+    finally:
+        d.cmd(up=[key, 'z'], wait=0)
+
+
+def visit(shop, outside, inside, expected, forbidden):
+    transition(outside)
+    d.cmd(position=d.zone_position(outside, inside))
+    until(shop + ' entry', lambda st: st['map'] == inside and st['frame'] > 15)
+    seen = set()
+    exit_pos = d.zone_position(inside)
+    deadline = time.monotonic() + 100
+    step = 0
+    exiting = False
+    try:
+        while time.monotonic() < deadline:
+            st = d.status()
+            if st['map'] != inside:
+                break
+            player = int(st['player_pointer'], 16)
+            if player and st.get('player', {}).get('actor') == 7:
+                anim = d.mem(player + 4)
+                channel = d.mem(anim) if anim else 0
+                if channel:
+                    seen.add(d.mem(channel + 0x10, 'u16'))
+                if forbidden in seen:
+                    d.check(f'{shop} used the other shop’s animation', False, sorted(seen))
+                if not exiting and expected in seen and st['player']['state'] in IDLE:
+                    # The automatic farewell can retire Player between the
+                    # status read and positioning at the ordinary exit.
+                    try:
+                        d.cmd(position=exit_pos)
+                    except RuntimeError as err:
+                        if str(err) != 'No active player':
+                            raise
+                    exiting = True
+            d.cmd(**({'down': ['Shift_L']} if step % 4 < 2 else {'up': ['Shift_L']}), wait=.08)
+            step += 1
+        else:
+            raise RuntimeError(f'{shop} did not finish, animation clips {sorted(seen)}')
+    finally:
+        d.cmd(up=['Shift_L'])
+    d.check(f'{shop} shows its own first-visit animation',
+            expected in seen and forbidden not in seen, sorted(seen))
+    until(shop + ' normal exit', lambda st: ready(st, outside))
+
+
+def shops():
+    def inventory():
+        return [d.mem(moves + off, fmt) for off, fmt in ((2, 'u8'), (4, 'u8'), (6, 'u16'))]
+    gun, roar, coins = inventory()
+    d.check('both moves start unowned and affordable', not (gun & 1 or roar & 1) and coins == 6,
+            [gun, roar, coins])
+    visit('Funky', 7, 1, EQUIP_CLIP, ROAR_CLIP)
+    gun, roar, coins = inventory()
+    d.check('Funky sells only the bazooka for three silver coins',
+            gun & 1 and not roar & 1 and coins == 3, [gun, roar, coins])
+    input_combo('j')
+    d.wait_frames(40)
+    ammo = d.status()['inventory'][0]
+    d.press('Control_L', .15, .4)
+    d.check('new bazooka fires one round outside Funky’s', d.status()['inventory'][0] == ammo - 1)
+    visit('Candy', 38, 25, ROAR_CLIP, EQUIP_CLIP)
+    gun, roar, coins = inventory()
+    d.check('Candy teaches the roar for free and preserves the bazooka',
+            gun & 1 and roar & 1 and coins == 3, [gun, roar, coins])
+    before = d.mem(moves + 8, 'u16')
+    input_combo('i')
+    d.check('Candy’s lesson grants a usable roar outside', d.status()['player']['state'] == ROARING
+            and d.mem(moves + 8, 'u16') == before - 1)
+    d.wait_player_ready(45)
+
+
+def write_fixture(address, value, kind):
+    d.cmd(write=[dict(address=address, value=value, type=kind)])
+
+
+def respawn():
+    transition(ISLES)
+    x, y, z = area(ISLES)['pad']
+    pad = [x, y + 3, z]
+    d.cmd(position=pad)
+    write_fixture(moves + 8, 8, 'u16')
+    d.wait_frames(300)  # Make the old map's cooldown deadline exceed the respawn clock.
+    initial_frame = d.status()['frame']
+    input_combo('i')
+    d.check('Isles pad roar consumes the eighth charge',
+            d.status()['player']['state'] == ROARING and d.mem(moves + 8, 'u16') == 7)
+    d.wait_player_ready(45)
+    health = symbols['collectablebase'] + 0xb
+    write_fixture(health, 1, 'u8')
+    saw_zero = False
+    saw_klump = False
+    hits_address = symbols['m4encounterhurttrace']
+    initial_hits = d.mem(hits_address)
+    deadline = time.monotonic() + 75
+    while time.monotonic() < deadline:
+        st = d.status()
+        if st['map'] != ISLES or st['character'] != KRUSHA:
+            raise RuntimeError(f'Unexpected map or tag during encounter: {st}')
+        if st['frame'] < initial_frame:
+            break
+        saw_zero |= d.mem(health, 'u8') == 0
+        if st.get('player', {}).get('state') in IDLE:
+            boss = next((a for a in d.scene('klump')['loaded_actors'] if a['type'] == 187), None)
+            if boss:
+                saw_klump = True
+                bx, by, bz = boss['xyz']
+                d.cmd(position=[bx, by, bz + 13])
+        d.cmd(wait=.12)
+    else:
+        raise RuntimeError('Krusha did not respawn from the Klump encounter')
+    hits = d.mem(hits_address) - initial_hits
+    d.check('summoned Klump drains the last health and the Isles map clock restarts',
+            saw_klump and hits > 0 and saw_zero,
+            dict(klump=saw_klump, klump_hits=hits, zero_health=saw_zero))
+    until('Krusha has control after death', lambda st: ready(st, ISLES))
+    d.cmd(position=pad)
+    d.wait_frames(20)
+    before = d.status()
+    d.check('respawned Krusha still has seven charges inside the stale-cooldown window',
+            before['character'] == KRUSHA and before['frame'] < initial_frame
+            and d.mem(moves + 8, 'u16') == 7, before['frame'])
+    input_combo('i')
+    after = d.status()
+    charge = d.mem(moves + 8, 'u16')
+    d.check('first Z + C-Up after same-map death starts Primitive Roar and spends one charge',
+            after['map'] == ISLES and after['character'] == KRUSHA and after['frame'] < initial_frame
+            and after['player']['state'] == ROARING and charge == 6,
+            dict(state=after['player']['state'], charges=charge, frame=after['frame']))
+    d.wait_player_ready(45)
+    d.check('Krusha regains control on DK Isles with six charges',
+            ready(d.status(), ISLES) and d.mem(moves + 8, 'u16') == 6)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--case', choices=['all', 'shops', 'respawn'], default='all')
+    parser.add_argument('--seed', type=Path, help='Use a copy of an existing Isles-ready K14.0 EEPROM for a focused case')
+    args = parser.parse_args()
+    if args.seed and args.case == 'all':
+        parser.error('The full suite starts with an erased EEPROM. Use --seed with a focused case.')
+    rom = Path(os.environ.get('DK64_TEST_ROM', ROOT / 'rom/dk64-krusha-dev.z64')).resolve()
+    symbols = {row[1]: int(row[0], 16) for line in rom.with_suffix('.sym').read_text().splitlines()
+               if len(row := line.split()) >= 2}
+    moves = symbols['movesbase'] + KRUSHA * 94
+    parent = ROOT / 'runtime/tests'
+    parent.mkdir(parents=True, exist_ok=True)
+    run = Path(tempfile.mkdtemp(prefix='gameplay-', dir=parent))
+    print('Gameplay regression results:', run, flush=True)
+    seed = args.seed.resolve() if args.seed else None
+    os.chdir(ROOT)
+    os.environ.update(DK64_TEST_ROM=str(rom), DK64_RUNTIME=str(run),
+                      DK64_PLAY_LAUNCHER=str(ROOT / 'tools/play.sh'))
+    import driver as d
+    import menus
+    import options
+    d.REPORT_NAME = 'gameplay.json'
+    (run / 'logs').mkdir()
+    d.results.update(complete=False, case=args.case, fixtures='Copied native file 1, scoped preboot save fields, map and position shortcuts, eight charges and one health before death.')
+    try:
+        if seed is None:
+            subprocess.run([sys.executable, str(ROOT / 'tests/speed-roar.py')], check=True,
+                           env={**os.environ, 'DK64_TEST_OUTPUT_DIR': str(run)})
+            seed, = run.glob('speed-roar-*/saves/*.eep')
+            speed_report = seed.parents[1] / 'logs/speed-roar.json'
+            speed = json.loads(speed_report.read_text())
+            d.check('erased-EEPROM Speed Mode regression passed on this ROM',
+                    speed['rom_sha256'] == d.DIGEST and bool(speed['checks'])
+                    and all(check['passed'] for check in speed['checks']),
+                    str(speed_report.relative_to(run)))
+        d.results['source_eeprom_sha256'] = hashlib.sha256(seed.read_bytes()).hexdigest()
+        image = normal_fixture(seed, owns_roar=args.case == 'respawn')
+        md5 = hashlib.md5(rom.read_bytes()).hexdigest()[:8].upper()
+        (run / 'saves' / f'Donkey Kong 64 (local build)-{md5}.eep').write_bytes(image)
+        (run / 'config').mkdir()
+        config = (ROOT / 'tools/config/mupen64plus.cfg').read_text()
+        (run / 'config/mupen64plus.cfg').write_text(config + '\n[Core]\nVersion = 1.010000\nGbCameraVideoCaptureBackend1 = "dummy"\n')
+        tag_and_start()
+        if args.case in ('all', 'shops'):
+            shops()
+        if args.case in ('all', 'respawn'):
+            respawn()
+        d.results['complete'] = True
+    except Exception as exc:
+        d.results['error'] = repr(exc)
+        raise
+    finally:
+        try:
+            menus.stop(d)
+        finally:
+            (run / 'logs' / d.REPORT_NAME).write_text(json.dumps(d.results, indent=2) + '\n')

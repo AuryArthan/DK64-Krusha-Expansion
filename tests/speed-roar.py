@@ -8,7 +8,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 rom = Path(os.environ.get('DK64_TEST_ROM', ROOT / 'rom/dk64-krusha-dev.z64')).resolve()
-parent = ROOT / 'runtime/tests'
+parent = Path(os.environ.get('DK64_TEST_OUTPUT_DIR', ROOT / 'runtime/tests'))
 parent.mkdir(parents=True, exist_ok=True)
 run = Path(tempfile.mkdtemp(prefix='speed-roar-', dir=parent))
 print('Speed Mode test profile:', run, flush=True)

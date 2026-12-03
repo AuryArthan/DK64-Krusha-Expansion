@@ -18,6 +18,25 @@ cc -Wall -Wextra -Werror -O2 tests/krusha-prison-turnin-test.c \
 
 The host test covers key/lock ordering across files, interrupted turn-ins, duplicate visits and preservation of adjacent save bits. The emulator covers rendering, collision, music, transitions and EEPROM persistence on cold boot.
 
+## Gameplay regressions before a release
+
+From the repository root, run the following after building the USA ROM and setting up Mupen64Plus.
+
+```sh
+/usr/bin/python3 tests/gameplay-regressions.py
+```
+
+The suite boots an erased EEPROM for the existing Speed Mode test. It checks immediate instrument use, charges for all six characters, and the stock after a restart. It then copies that disposable save, stages Krusha with six coins and neither shop move, and uses the Options menu to switch to ordinary Tag Anywhere.
+
+- **Funky and Candy.** Krusha buys the bazooka, shows the equip animation, and fires one round outside. Candy then demonstrates Primitive Roar, leaves his wallet alone, and grants a roar he can use outside. Each shop checks for the other shop’s animation too.
+- **Death on DK Isles.** Krusha summons Big Klump with eight charges. The test puts him within reach with one health and waits for a real hit, death, and same-map respawn. While the new map clock is still below the original roar timestamp, the first Z + C-Up must start the roar, take his counter from seven to six, and return control.
+
+Run this after changing shop purchases, roar handling or map transitions, and before preparing a release. A failed check exits nonzero. The terminal prints the new profile under `runtime/tests/gameplay-*/`. Its `logs/gameplay.json` records the ROM SHA-256, observations and outcome. The nested Speed Mode profile keeps its own report.
+
+The full suite passed on the published v1.1.2 ROM in about five minutes. Two separate v1.1.1 runs reproduced the original failures. Funky played the roar clip, and the first roar after death left seven charges.
+
+For one scenario, append `--case respawn` or `--case shops`. To skip the Speed Mode setup for a focused run, also pass `--seed /path/to/save.eep` with an Isles-ready K14.0 Adventure in file 1. The test works on a copy. Use `DK64_TEST_ROM` to select another build with a matching adjacent `.sym`; keep the original USA ROM at `rom/dk64.z64` for the native shop doorway coordinates. `DK64_TOOL_ROOT` can point at an existing emulator installation and `DK64_DISPLAY` at a free private X display.
+
 ## Start a new Adventure in the emulator
 
 After setting up the bundled Mupen64Plus, run `/usr/bin/python3 tests/fresh-adventure.py`. It opens a private X display on Linux, creates its own erased EEPROM, selects ordinary tagging through Options and reaches the Training Grounds as DK. The test checks the default options, locked roster, empty quest and healthy engine, and records a screenshot and report under `runtime/tests/`. It stages DK at the ordinary Treehouse exit. Supply ImageMagick’s `import` for screenshots. Set `DK64_DISPLAY` to an unused X display if another test is running.
