@@ -7,8 +7,8 @@
 **[Download the latest published BPS patch](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/latest/download/DK64-Krusha-Expansion.bps)** · [How to play](#how-to-play) · [Build and modify the hack](CONTRIBUTING.md)
 
 <p align="center">
-  <a href="https://youtu.be/FK7hL83N58M"><img src="docs/screenshots/gameplay-highlights.png" width="480" alt="Watch Krusha Expansion gameplay highlights on YouTube"></a><br>
-  <a href="https://youtu.be/FK7hL83N58M"><strong>▶ Watch gameplay highlights on YouTube</strong></a> · 3:41 · Minor spoilers
+  <a href="https://youtu.be/zgg-vGdSeBk"><img src="docs/screenshots/gameplay-highlights.png" width="480" alt="Watch Krusha Expansion gameplay highlights on YouTube"></a><br>
+  <a href="https://youtu.be/zgg-vGdSeBk"><strong>▶ Watch gameplay highlights on YouTube</strong></a> · 3:41 · Minor spoilers
 </p>
 
 ## Five Kongs, five keys
