@@ -474,7 +474,34 @@
         "cage": "New requested X/Z on ground1677.949+6.27, preserving compact cage base offset; exported floor+20 is a planner marker.",
         "kasplat": "User approved moving beside tag barrel. Adjacent southern ground floor1610.375+6; spawn171 units from barrel, patrol stays outside its activation area; native clearance to be verified.",
         "fence": "Relocated patrol rectangle with native 240x200 extent around requested spawn, within pad clearing; original native fences untouched. Preserves the earlier patrol extent while moving its center with the enemy."
-      }
+      },
+      "kasplat_fence": [
+        [
+          2470,
+          1619,
+          3330
+        ],
+        [
+          2610,
+          1619,
+          3330
+        ],
+        [
+          2610,
+          1623,
+          3470
+        ],
+        [
+          2470,
+          1620,
+          3470
+        ],
+        [
+          2470,
+          1619,
+          3330
+        ]
+      ]
     },
     {
       "world": 4,
@@ -566,7 +593,59 @@
         "cage": "Retain requested X/Z; native terrain below exported marker is175.310, with established 6.27 base/spawn offset. Native support to be checked.",
         "kasplat": "Gray Kasplat: one blueprint, one GB from Snide. Collected-blueprint hair becomes black.",
         "fence": "Translate established240x200 private patrol area around new spawn; original native enemy fences preserved."
-      }
+      },
+      "kasplat_fence": [
+        [
+          3198,
+          263,
+          3502
+        ],
+        [
+          3230,
+          252,
+          3480
+        ],
+        [
+          3268,
+          244,
+          3486
+        ],
+        [
+          3294,
+          243,
+          3524
+        ],
+        [
+          3299,
+          244,
+          3560
+        ],
+        [
+          3293,
+          247,
+          3585
+        ],
+        [
+          3268,
+          256,
+          3610
+        ],
+        [
+          3214,
+          268,
+          3606
+        ],
+        [
+          3196,
+          268,
+          3568
+        ],
+        [
+          3198,
+          263,
+          3502
+        ]
+      ]
     },
     {
       "world": 5,
@@ -2051,10 +2130,10 @@
       "quantity": 1,
       "xyz": [
         1435.392,
-        846.667,
+        857.667,
         2173.301
       ],
-      "notes": "Bunch on an otherwise unoccupied native warp pad; original Kong bunches preserved. THIS BANANA BUNCH SHOULD BE EXACTLY ON TOP OF THE BANANAPORT 3 (closeby) Implementation: Centered exactly on native destination Warp3 model2index64, floor842.667 plus4, as requested.",
+      "notes": "Centered on the numbered Bananaport, 15 units above its origin.",
       "status": "provisional-m5",
       "pickup_slot": 72,
       "object_id": 524,
@@ -2602,10 +2681,10 @@
       "quantity": 1,
       "xyz": [
         1519.874,
-        1616.421,
+        1625.421,
         4220.399
       ],
-      "notes": "Distinctive native warp pad. I MISTAKENLY SHIFTED THIS ONE BY JUST A BIT, KEEP YOUR ORIGINAL PLACEMENT Implementation: User explicitly requested original placement because exported slight shift was accidental; retain exact XYZ on native Warp1.",
+      "notes": "Centered on the numbered Bananaport, 15 units above its origin.",
       "status": "provisional-m5",
       "pickup_slot": 105,
       "object_id": 522,
@@ -3704,10 +3783,10 @@
       "quantity": 1,
       "xyz": [
         3614.799,
-        349,
+        358,
         1838.974
       ],
-      "notes": "Bunch on an otherwise unoccupied native warp pad; original Kong bunches preserved",
+      "notes": "Centered on the numbered Bananaport, 15 units above its origin.",
       "status": "provisional-m5",
       "pickup_slot": 180,
       "object_id": 524,
@@ -4255,10 +4334,10 @@
       "quantity": 1,
       "xyz": [
         1899.247,
-        910.136,
+        919.136,
         950.597
       ],
-      "notes": "Distinctive native warp pad",
+      "notes": "Centered on the numbered Bananaport, 15 units above its origin.",
       "status": "provisional-m5",
       "pickup_slot": 213,
       "object_id": 524,

@@ -209,10 +209,11 @@ void widescreenOrtho(Mtx* matrix, f32 left, f32 right, f32 bottom, f32 top,
     widescreenNativeOrtho(matrix, left, right, bottom, top, near, far, scale);
 }
 
-static Gfx* fullViewportTint(Gfx* first, Gfx* dl) {
+/* Also called by wideGradientFade after the native transition draw. */
+Gfx* fullViewportTint(Gfx* first, Gfx* dl) {
     static Mtx projection[2] __attribute__((aligned(16)));
     if (!active()) return dl;
-    /* Native underwater and weather tints share the full viewport projection. */
+    /* Each of these screen overlays uses the same native projection command. */
     Mtx* matrix = &projection[*(u8*)0x807444FC & 1];
     s32 prepared = 0;
     for (Gfx* cmd = first; cmd < dl; cmd++) {

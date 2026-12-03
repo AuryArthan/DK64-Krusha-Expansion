@@ -58,5 +58,42 @@ mirrorShopHUDInit:
 @@native:
     j 0x806F9848
     nop
+
+; The remaining space in this retired routine holds both transition adapters.
+wideGradientFade:
+    addiu sp,sp,-0x20
+    sw ra,0x1C(sp)
+    jal 0x80703AB0          ; original gradient, including its opacity
+    sw a0,0x18(sp)          ; first command in this draw
+    lw a0,0x18(sp)
+    or a1,v0,r0             ; first unused command
+    lw ra,0x1C(sp)
+    j fullViewportTint      ; same scoped projection as water and weather
+    addiu sp,sp,0x20
+
+wideIrisVertexAddress:
+    lui t0,hi(ScreenRatio)
+    lbu t0,lo(ScreenRatio)(t0)
+    beqz t0,@@address       ; a0 already points at the native 4:3 quad
+    nop
+    la a0,wideIrisVertices
+@@address:
+    j osVirtualToPhysical
+    nop
+.endarea
+.close
+
+; Use the unreachable body of the replaced save-size initializer, after its
+; entry jump. The static RSP vertices remain aligned and live for all tasks.
+.create "obj/wide-iris.bin", 0x8060B7F8
+.area 0x8060B84C - 0x8060B7F8
+wideIrisVertices:
+    ; Native +/-128 extended by 1.5 to cover the rotated viewport diagonal.
+    ; Enlarge S/T about 1024 by the same factor. Clamping extends the black
+    ; border while preserving the original aperture, scale and rotation.
+    .dh -192,-192,-10,0,-25088, 27136,0,0
+    .dh  192,-192,-10,0, 27136, 27136,0,0
+    .dh  192, 192,-10,0, 27136,-25088,0,0
+    .dh -192, 192,-10,0,-25088,-25088,0,0
 .endarea
 .close

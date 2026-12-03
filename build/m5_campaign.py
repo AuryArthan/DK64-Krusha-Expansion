@@ -46,7 +46,7 @@ def spawners(rom,mid):
     from m4_encounter import parse_spawners
     data=read_file(rom,16,mid);end,ids,records=parse_spawners(data);newfences=bytearray();newrecords=[]
     original=(ROOT/'rom/dk64.z64').read_bytes()
-    def add(w,typ,ident,xyz,points,size=None):
+    def add(w,typ,ident,xyz,points,size=None,flat_floor=1):
         nonlocal newfences
         assert ident not in {v[19] for v in records+newrecords}
         template=None
@@ -57,14 +57,20 @@ def spawners(rom,mid):
             if template is not None:break
         assert template is not None
         fid=max(ids+[0])+len(newrecords)+1;assert fid<256
-        newfences+=struct.pack('>H',len(points))+b''.join(struct.pack('>3h',*(round(x) for x in p)) for p in points)+struct.pack('>3H',0,fid,1)
+        newfences+=struct.pack('>H',len(points))+b''.join(struct.pack('>3h',*(round(x) for x in p)) for p in points)+struct.pack('>3H',0,fid,flat_floor)
         rec=bytearray(template);struct.pack_into('>3h',rec,4,*(round(v) for v in xyz));rec[14]=fid;rec[19]=ident
         if size is not None:rec[15]=size;rec[18]=0;rec[20]=0
         newrecords.append(rec)
     w=kasplat(mid)
     if w:
-        x,y,z=w['kasplat'];points=[(x+dx,y,z+dz) for dx,dz in [(-70,-70),(70,-70),(70,70),(-70,70),(-70,-70)]]
-        add(w,61,w['kasplat_id'],w['kasplat'],points)
+        if 'kasplat_fence' in w:
+            points = w['kasplat_fence']
+            # The native loader infers a flat floor when every fence Y matches.
+            assert points[0] == points[-1] and len({round(p[1]) for p in points}) > 1
+            add(w,61,w['kasplat_id'],w['kasplat'],points,flat_floor=0)
+        else:
+            x,y,z=w['kasplat'];points=[(x+dx,y,z+dz) for dx,dz in [(-70,-70),(70,-70),(70,70),(-70,70),(-70,-70)]]
+            add(w,61,w['kasplat_id'],w['kasplat'],points)
     w=area(mid)
     if w:add(w,9,w['trigger'],w['boss'],w['fence'],80)
     return struct.pack('>H',len(ids)+len(newrecords))+data[2:end]+newfences+struct.pack('>H',len(records)+len(newrecords))+b''.join(records+newrecords)

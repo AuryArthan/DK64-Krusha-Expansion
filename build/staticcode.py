@@ -44,21 +44,34 @@ def patchStaticCode(filename):
 			fh.seek(address - 0x805FB300)
 			fh.write((0x08000000 | ((target & 0x0FFFFFFF) >> 2)).to_bytes(4, 'big'))
 			fh.write(bytes(4))
-		# The size initializer is replaced completely, without a native trampoline.
-		# Clear only its unreachable body, retaining offsets and overlay slot size.
+		# The size initializer has no native trampoline. Its retired body can
+		# hold the immutable widescreen iris vertices after the replacement jump.
 		fh.seek(0x8060B7F8 - 0x805FB300)
 		fh.write(bytes(0x8060B84C - 0x8060B7F8))
-		# Keep the replaced title renderer’s entry hook. Its former body is
-		# bounded space for the shop hook with zero padding for compression.
+		iris = Path("obj/wide-iris.bin").read_bytes()
+		assert len(iris) == 64
+		fh.seek(0x8060B7F8 - 0x805FB300)
+		fh.write(iris)
+		# Keep the replaced title renderer’s entry hook. Its former body holds
+		# the shop HUD and transition adapters. Zero the unused tail.
 		fh.seek(0x8071376C - 0x805FB300)
 		fh.write(bytes(0x807138A4 - 0x8071376C))
 
-		# The shop HUD constructor lives in the retired title body above.
-		# armips bounds it to that space and resolves the resident option flag.
+		# armips bounds the adapters to that space and resolves resident symbols.
 		shop_hud = Path("obj/shop-hud.bin").read_bytes()
 		assert len(shop_hud) <= 0x807138A4 - 0x8071376C
 		fh.seek(0x8071376C - 0x805FB300)
 		fh.write(shop_hud)
+		# Only the gradient dispatcher call and the rotating wipe's vertex
+		# address calculation. Keep both native delay-slot instructions.
+		for address, original, label in [
+			(0x8070489C, 0x80703AB0, "widegradientfade"),
+			(0x8070407C, 0x80008FA0, "wideirisvertexaddress"),
+		]:
+			fh.seek(address - 0x805FB300)
+			assert int.from_bytes(fh.read(4), "big") == 0x0C000000 | ((original >> 2) & 0x03FFFFFF)
+			fh.seek(-4, 1)
+			fh.write((0x0C000000 | ((int(symbols[label], 16) >> 2) & 0x03FFFFFF)).to_bytes(4, "big"))
 		fh.seek(0x806FA664 - 0x805FB300)
 		assert fh.read(4) == bytes.fromhex("0c1be612")
 		fh.seek(-4, 1)
