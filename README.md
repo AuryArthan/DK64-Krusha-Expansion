@@ -1,6 +1,6 @@
 # Donkey Kong 64 · Krusha Expansion
 
-<p align="center"><img src="assets/intro/expansion-source.png" width="378" alt="Krusha Expansion"></p>
+<p align="center"><img src="docs/screenshots/krusha-expansion-logo.webp" width="378" alt="Krusha Expansion"></p>
 
 **Recruit Krusha as the sixth playable character in Donkey Kong 64.** The Kremling from Battle Mode has a cell of his own on DK Isles. Get him out and he’ll take his place in the tag barrel, put Funky’s bazooka to work, and help himself to a share of the bananas. His adventure adds **24 Golden Bananas** across the seven main worlds and DK Isles.
 
