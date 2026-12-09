@@ -84,6 +84,8 @@ The DK64 decompilation and recompilation projects helped identify native game be
 
 **Want to modify the hack?** The repository includes a handoff skill for a fresh coding session, plus a human-readable guide to the source, build tools and gameplay tests. Start there to find the code behind a feature and the tests that cover it. [Handoff skill](.agents/skills/krusha-handoff/SKILL.md) · [Project handoff](codex_handoff/README.md) · [Build from source](CONTRIBUTING.md)
 
+**Want to edit a character?** Extract the playable models from your own ROM, compare Adventure and Multiplayer in an offline animation viewer, and take a rigged model into Blender. The workshop includes an AI editing skill for testing how your changes look in motion. [Model Workshop](tools/model-workshop/README.md)
+
 Donkey Kong 64 and its characters belong to Nintendo and Rare. The download contains the patch only.
 
 [License for the expansion contributions](LICENSE.md) · [Third-party notices](THIRD_PARTY.md)

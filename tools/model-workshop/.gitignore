@@ -1,0 +1,14 @@
+# Publish only the workshop source. Generated libraries include game data even
+# when the filenames look like ordinary HTML or JavaScript.
+*
+!/.gitignore
+!/README.md
+!/index.html
+!/style.css
+!/viewer.js
+!/motion.js
+!/tools/
+!/tools/actor.py
+!/tools/extract.py
+!/tools/blender_model.py
+!/tools/review.py

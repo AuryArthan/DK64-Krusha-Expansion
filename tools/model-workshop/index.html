@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DK64 · Model workshop</title>
+<link rel="stylesheet" href="style.css">
+<!-- local library -->
+<script defer src="motion.js"></script>
+<script defer src="viewer.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><strong>DK64</strong><span>Model workshop</span></div>
+  <button id="open" class="open">Open local edit…</button>
+  <input id="file" type="file" accept=".obj,.json" hidden>
+</header>
+<main>
+<section class="viewport" aria-label="Model viewport">
+  <canvas id="canvas" tabindex="0" aria-label="3D model. Drag or use arrow keys to orbit, Shift and drag to pan, scroll or press plus and minus to zoom. F resets the view."></canvas>
+  <div class="stage-title"><span id="group"></span><h1 id="name">Model workshop</h1></div>
+  <div class="zoom"><button id="minus" aria-label="Zoom out">−</button><button id="fit" title="Reset camera (F)">Fit</button><button id="plus" aria-label="Zoom in">+</button></div>
+</section>
+<aside>
+  <section><h2>Model library</h2><label for="model">Character</label><select id="model" disabled></select>
+  <div id="mode" class="switch mode-switch" role="group" aria-label="Game mode" hidden>
+    <button id="adventure" type="button" aria-pressed="false">Adventure</button>
+    <button id="multiplayer_low_poly" type="button" aria-pressed="false">Multiplayer</button>
+  </div>
+  <div class="identity"><div><strong id="asset"></strong><small id="folder"></small></div></div>
+  </section>
+  <section id="motion-panel" hidden><h2>Animation</h2>
+    <div id="clip-picker">
+      <label id="clip-label" for="clip">Action</label>
+      <button id="clip" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="clip-options" aria-labelledby="clip-label clip-title"><span id="clip-title">Bind pose</span></button>
+      <div id="clip-options" role="listbox" aria-labelledby="clip-label" hidden></div>
+    </div>
+    <div id="transport" hidden>
+      <div class="playback"><button id="play" type="button">Play</button><span id="frame-count"></span></div>
+      <input id="timeline" type="range" min="1" max="1" value="1" step="1" aria-label="Animation frame">
+    </div>
+    <label class="edge-control weapon" id="weapon-control"><input type="checkbox" id="weapon" checked> Show weapon</label>
+  </section>
+  <section><h2>Geometry</h2><dl><div><dt>Vertices</dt><dd id="vertices"></dd></div><div><dt>Triangles</dt><dd id="triangles"></dd></div></dl></section>
+  <section><h2>View</h2><div class="switch" role="group" aria-label="Surface"><button id="textured" aria-pressed="true">Textured</button><button id="solid" aria-pressed="false">Solid</button></div>
+  <label class="edge-control"><input type="checkbox" id="edges"> Mesh edges</label>
+  <label for="angle">Camera</label><select id="angle"><option value="orbit">Three-quarter</option><option value="front">Front</option><option value="side">Right</option><option value="back">Back</option><option value="top">Top</option><option value="custom" hidden>Custom</option></select></section>
+  <p id="status" role="status">Build the local library with tools/extract.py, then open its index.html. You can also open a standalone OBJ here.</p>
+</aside>
+</main>
+<footer><span><b>Orbit</b> Drag</span><span><b>Pan</b> Shift + drag</span><span><b>Zoom</b> Scroll / pinch</span><span><b>Reset</b> F</span></footer>
+</body></html>
