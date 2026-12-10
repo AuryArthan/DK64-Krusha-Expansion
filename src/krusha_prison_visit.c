@@ -69,9 +69,10 @@ static void exteriorEffectsTick(void) {
 }
 static void transform(void) {
     u8* cc=*(u8**)0x807FC924;
-    u8* data=tiny()?*(u8**)((u8*)Player+0x174):0;
-    u8* anim=tiny()?*(u8**)((u8*)Player+4):0;
-    if (restore_mini && tiny() && valid(cc,0x2C4) && valid(data,0x1E8) &&
+    if (!restore_mini || !tiny() || !valid(cc,0x2C4)) return;
+    u8* data=*(u8**)((u8*)Player+0x174);
+    u8* anim=*(u8**)((u8*)Player+4);
+    if (valid(data,0x1E8) &&
         valid(anim,0x40) && valid(*(void**)(data+0x104),0x180) && CollectableBase.Crystals>0 &&
         (cc[0x2C0]!=0 || *(f32*)(data+0x1CC)>.051f ||
          *(f32*)(data+0x1C0)>.051f || *(f32*)(anim+0x34)>.051f)) {
@@ -235,33 +236,34 @@ void krushaPrisonReadAdventurePad(void) {
 }
 
 extern void vanillaBuildCameraMatrices(void*);
-/* Owned scene framing only: eye XYZ, target XYZ, vertical FOV. */
+/* Interior view: eye XYZ, target XYZ, vertical FOV, up XYZ, far plane. */
 /* Lower the view with the shorter cage's front rail, retaining its angle
  * and magnification while keeping all five lock bodies inside the frame. */
-f32 krushaPrisonCameraFraming[7]={700,580,-650,1450,680,1700,58};
+f32 krushaPrisonCameraFraming[]={700,580,-650,1450,680,1700,58,0,1,0,5000};
 f32 krushaPrisonTinyStaging[3]={1136.73785f,0,-464.06527f};
 s32 krushaPrisonVisitCamera(void* display) {
     u8* cc=*(u8**)0x807FC924;
-    if (!phase || !restore_mini || CurrentMap!=RECRUITMENT_ROOM_MAP ||
-        !DetectAdventure() || file!=*(u8*)0x807467C8 ||
-        !tiny() || !valid(cc,0x28C)) return 0;
-    if (phase==ENTERING && !(TBVoidByte&3)) roomLighting();
-    /* Temporary renderer-only view. Native collision/input camera state is
-     * restored before returning; no persistent camera ownership or flags. */
-    f32* eye=(f32*)(cc+0x210);f32* target=(f32*)(cc+0x228);
+    /* The restored Mini HUD/theme belongs to this visit and is cleared on
+     * map change. Move only the render eye toward its existing target.
+     * Fade the offset to zero over the first 32 exterior ticks. */
+    int exterior=CurrentMap==34 && exterior_effects && ObjectModel2Timer<32;
+    if (!exterior && (!phase || !restore_mini || CurrentMap!=RECRUITMENT_ROOM_MAP)) return 0;
+    if (!DetectAdventure() || file!=*(u8*)0x807467C8 || !tiny() || !valid(cc,0x28C)) return 0;
+    if (!exterior && phase==ENTERING && !(TBVoidByte&3)) roomLighting();
+    /* Offsets from the native render eye, in the same order as the scene framing. */
+    static const u8 offsets[]={0,4,8,24,28,32,108,48,52,56,120};
     f32 saved[11];
-    for (s32 i=0;i<3;i++) {saved[i]=eye[i];saved[i+3]=target[i];}
-    saved[6]=*(f32*)(cc+0x27C);
-    saved[7]=*(f32*)(cc+0x288);
-    for (int i=0;i<3;i++) saved[8+i]=*(f32*)(cc+0x240+i*4);
-    *(f32*)(cc+0x240)=0;*(f32*)(cc+0x244)=1;*(f32*)(cc+0x248)=0;
-    for (s32 i=0;i<3;i++) {eye[i]=krushaPrisonCameraFraming[i];target[i]=krushaPrisonCameraFraming[i+3];}
-    *(f32*)(cc+0x27C)=krushaPrisonCameraFraming[6];
-    *(f32*)(cc+0x288)=5000;
+    int count=exterior?3:11;
+    u8* view=cc+0x210;
+    f32 fraction=(32-ObjectModel2Timer)*(.10f/32);
+    for (int i=0;i<count;i++) {
+        f32* field=(f32*)(view+offsets[i]);
+        saved[i]=*field;
+        if (exterior) *field+=(((f32*)(cc+0x228))[i]-*field)*fraction;
+        else *field=krushaPrisonCameraFraming[i];
+    }
     vanillaBuildCameraMatrices(display);
-    for (s32 i=0;i<3;i++) {eye[i]=saved[i];target[i]=saved[i+3];}
-    *(f32*)(cc+0x27C)=saved[6];*(f32*)(cc+0x288)=saved[7];
-    for (int i=0;i<3;i++) *(f32*)(cc+0x240+i*4)=saved[8+i];
+    for (int i=0;i<count;i++) *(f32*)(view+offsets[i])=saved[i];
     return 1;
 }
 

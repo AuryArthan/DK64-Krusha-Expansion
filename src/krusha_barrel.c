@@ -76,7 +76,13 @@ extern void* vanillaBarrelFile(s32 table, s32 index, u8 synchronous, u8 unique);
 void* krushaBarrelFile(s32 table, s32 index, u8 synchronous, u8 unique) {
     s32 format = table;
     extern s32 mirrorEnabled(void);
-    if (table == 9 && index == 16 && mirrorEnabled()) {
+    extern int krushaSinglePlayerAdventure(void);
+    if (table==5 && index==0xDA && krushaEnabled() && krushaSinglePlayerAdventure()) {
+        extern s32 mirrorSceneEnabled(void);
+        table=29; index=255+!!mirrorSceneEnabled();
+    } else if (table==25 && index>=10000 && index<10021) {
+        table=29; index=257+index-10000;
+    } else if (table == 9 && index == 16 && mirrorEnabled()) {
         table = 29; index = TINY_CAGE_SETUP_MIRROR; /* Mirror reading order above Tiny's cage. */
     } else if (table == 9 && index == 42 && krushaEnabled()) {
         table = 29; index = LOBBY_SIX_PAD_SETUP;
@@ -175,6 +181,9 @@ void* krushaBarrelFile(s32 table, s32 index, u8 synchronous, u8 unique) {
     if (table == 14 && index >= 7202 && index <= 7209) {
         table = 27; index -= 7192;
     }
+    if (table==14 && index>=PRISON_HINT_IMAGE && index<PRISON_HINT_IMAGE+80) {
+        table=29; index=PRISON_HINT_BANK+(index-PRISON_HINT_IMAGE);
+    }
     /* Five pause-only owner-colored keys. Never alias native boss keys. */
     if ((table==14 || table==25) && index>=7250 && index<7255) {
         table=27; index-=7026;
@@ -261,7 +270,7 @@ void* krushaBarrelFile(s32 table, s32 index, u8 synchronous, u8 unique) {
             }
         }
     }
-    if ((table == 29 && (format==9 || format==10)) || (table == 27 && (format==1 || format==5 || format==18 || index == 0 || index == 3 || index==58 || index==61 || index==69 || index==87 || index==RECRUITMENT_BARREL_MODEL || index==RECRUITMENT_BARREL_MIRROR || index==RECRUITMENT_BARREL_EXTERIOR || index==RECRUITMENT_BARREL_EXTERIOR_MIRROR || (index>=123 && index<131)))) {
+    if ((table == 29 && (format==9 || format==10 || format==5)) || (table == 27 && (format==1 || format==5 || format==18 || index == 0 || index == 3 || index==58 || index==61 || index==69 || index==87 || index==RECRUITMENT_BARREL_MODEL || index==RECRUITMENT_BARREL_MIRROR || index==RECRUITMENT_BARREL_EXTERIOR || index==RECRUITMENT_BARREL_EXTERIOR_MIRROR || (index>=123 && index<131)))) {
         /* Actor models replace table5 files, which are deliberately
          * uncached in vanilla. Keep each actor's native model ownership while
          * sharing only the table4 models and table7/14/25 texture resources. */

@@ -2,7 +2,7 @@
 set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 TOOL_ROOT=${DK64_TOOL_ROOT:-"$ROOT/tools"}
-export PATH="$TOOL_ROOT/n64chain/tools/bin:$PATH"
+export PATH="$TOOL_ROOT/n64chain/tools/bin:$TOOL_ROOT/build-tools/usr/bin:$PATH"
 export LD_LIBRARY_PATH="$TOOL_ROOT/n64chain/tools/x86_64-pc-linux-gnu/mips64-elf/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export ARMIPS=${ARMIPS:-"$TOOL_ROOT/build-tools/armips/armips"}
 export N64_GZIP=${N64_GZIP:-"$TOOL_ROOT/build-tools/bin/gzip-1.2.4"}

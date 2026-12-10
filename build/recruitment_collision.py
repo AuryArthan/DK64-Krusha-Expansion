@@ -23,19 +23,29 @@ def normal(verts):
     n=(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])
     return n,math.sqrt(sum(x*x for x in n))
 
-def with_collision(model,report):
+def with_collision(model,report,collision_faces=None):
+    if collision_faces is None:
+        collision_faces=report['source_triangles']
     u=lambda p:struct.unpack_from('>I',model,p)[0]
     walls=[];floors=[];seen_w=set();seen_f=set()
     def add(target,seen,verts):
         verts=tuple(tuple(round(x) for x in v) for v in verts)
         key=tuple(sorted(verts))
         if key not in seen:target.append(verts);seen.add(key)
-    for t in report['source_triangles']:
+    for t in collision_faces:
         verts=t['local_vertices'];n,length=normal(verts)
         if length<1:continue
         if abs(n[1])<.90*length:
             add(walls,seen_w,verts)
-        if n[1]>.55*length:add(floors,seen_f,verts)
+        # The crown was wall-only before the rear horns were tilted.
+        # Keep its sloping facets from becoming tiny walkable platforms.
+        # A descending Kong can cross a dome facet which has only a wall.
+        # Give the outward stone slopes above the small arch a floor on the
+        # same triangle. The arch peaks 50 local units above the walkway.
+        dome_slope = (t.get('texture') in (0x518, 0x51B, 0x51C)
+                      and min(v[1] for v in verts) >= 50 and n[1] > 0)
+        if (dome_slope or n[1]>.55*length) and not t.get('spike'):
+            add(floors,seen_f,verts)
     # Rotating the asymmetric annulus leaves narrow seams between its inner
     # edge and the unrotated dome. Bridge only the union of those two base
     # footprints, not the outer landing: otherwise Mini can fall below the

@@ -634,3 +634,13 @@ mirrorCastleBearing:
 @@done:
     J 0x8002F5D8
     TRUNC.W.S f8, f6
+
+.align 4
+stage40NativeDraw:
+    addiu sp,sp,-0x30
+    j 0x80614B3C
+    sw ra,0x1C(sp)
+stage40NativeLoad:
+    addiu sp,sp,-0x40
+    j 0x80612E98
+    lui t1,0x8080

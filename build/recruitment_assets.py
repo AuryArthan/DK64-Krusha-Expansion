@@ -152,16 +152,15 @@ def model(rom):
     assert len(triangles)==222
     # Solid low-poly crown, with baked vertex shading and native primitive
     # alpha for distance fading. No textures, extra actors or particle effects.
-    from recruitment_spikes import triangles as spike_triangles
+    from recruitment_spikes import horns, front_horn
     command(0xE7000000);command(0xD7000000,0)
     command(0xFCFFFFFF,0xFFFE773B) # RGB=SHADE, alpha=PRIMITIVE, both cycles
-    crown=spike_triangles(LOCAL_DOOR_TANGENT,LOCAL_DOOR_NORMAL)
-    for first in range(0,72,24):
-        # Share each horn's two8-vertex rings and tip. This fits17 vertices
-        # in one native cache load instead of duplicating216 vertices, and
-        # keeps table27 inside its existing reserved ROM bank.
+    crown=horns(LOCAL_DOOR_NORMAL)
+    crown_start=len(triangles)
+    for horn in crown:
+        # The largest horn needs 25 vertices, within one native 32-vertex load.
         cache={};nodes=[];faces=[]
-        for points,colors in crown[first:first+24]:
+        for points,colors in horn:
             local=[tuple(round(c) for c in rotate(p)) for p in points];indices=[]
             for point,color in zip(local,colors):
                 key=point+color
@@ -169,12 +168,12 @@ def model(rom):
                 indices.append(cache[key])
             faces.append(indices)
             triangles.append(dict(source_command=None,texture=None,vertices=points,local_vertices=local,spike=True))
-        assert len(nodes)==17
+        assert len(nodes)<=32
         command(0x01000000|len(nodes)<<12|len(nodes)<<1,0x08000000+len(vertices))
         for point,color in nodes:vertices+=struct.pack('>3hH2h4B',*point,0,0,0,*color,255)
         for a,b in zip(faces[::2],faces[1::2]):
             command(0x06000000|a[0]*2<<16|a[1]*2<<8|a[2]*2,b[0]*2<<16|b[1]*2<<8|b[2]*2)
-    assert len(triangles)==294
+    crown_count=len(triangles)-crown_start
     # Reuse vanilla tether/anchors, with shared vertices and TRI2 batches.
     from recruitment_bridge import triangles as bridge_triangles
     bridge=bridge_triangles(rom)
@@ -214,9 +213,14 @@ def model(rom):
     for p in range(0x4C,0x74,4):struct.pack_into('>I',new,p,u(donor,p)+delta)
     for p in (0x4C,0x50):struct.pack_into('>I',new,u(new,p),0)
     triangle_commands=sum(1 for c in commands if c[0]in(5,6))
-    report=dict(triangle_commands=triangle_commands,bridge_triangles=36,triangles=len(triangles),vertices=len(vertices)//16,model_bytes=len(new),used_private_source_textures=sorted(used_textures),source_triangles=triangles,position=POSITION,scale=SCALE,origin=ORIGIN,rotation_y_degrees=math.degrees(ROTATION_Y),facing_target=FACING_TARGET,spikes=3,spike_triangles=72,walkway_triangles=66,sealed_arches=SEALED_ARCHES,infill_triangles=10,tunnel_extension_local=TUNNEL_EXTENSION,tunnel_extension_world=TUNNEL_EXTENSION*SCALE,tunnel_added_triangles=10,tunnel_moved_cap_triangles=tunnel_caps,walkway_rotation_degrees=180,walkway_brightness=WALKWAY_BRIGHTNESS)
+    report=dict(triangle_commands=triangle_commands,bridge_triangles=36,triangles=len(triangles),vertices=len(vertices)//16,model_bytes=len(new),used_private_source_textures=sorted(used_textures),source_triangles=triangles,position=POSITION,scale=SCALE,origin=ORIGIN,rotation_y_degrees=math.degrees(ROTATION_Y),facing_target=FACING_TARGET,spikes=3,spike_triangles=crown_count,walkway_triangles=66,sealed_arches=SEALED_ARCHES,infill_triangles=10,tunnel_extension_local=TUNNEL_EXTENSION,tunnel_extension_world=TUNNEL_EXTENSION*SCALE,tunnel_added_triangles=10,tunnel_moved_cap_triangles=tunnel_caps,walkway_rotation_degrees=180,walkway_brightness=WALKWAY_BRIGHTNESS)
     from recruitment_collision import with_collision
-    return with_collision(bytes(new),report)
+    # The extra front ring is visual detail. Retain the two-section wall mesh
+    # and its native wall-cache budget at the relocated root.
+    front_walls=[dict(local_vertices=[tuple(round(c) for c in rotate(p)) for p in points],
+                      spike=True) for points,_ in front_horn(LOCAL_DOOR_NORMAL, smooth=False)]
+    collision_faces=triangles[:crown_start]+front_walls+triangles[crown_start+len(crown[0]):]
+    return with_collision(bytes(new),report,collision_faces)
 
 def payloads(rom):
     normal,report=model(rom)

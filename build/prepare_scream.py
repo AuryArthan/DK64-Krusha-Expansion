@@ -1,6 +1,6 @@
 """Prepare the supplied stereo recording for native N64 playback.
 Normal ROM builds use the committed encoded asset and do not need the encoder.
-Only sample-rate conversion, shared peak normalization and VADPCM are applied.
+Stereo-linked peak limiting raises the body of the roar before VADPCM encoding.
 """
 from pathlib import Path
 import os
@@ -30,7 +30,10 @@ def main():
     if args.input.resolve()!=source.resolve():shutil.copyfile(args.input,source)
     with wave.open(str(source),'rb') as w:duration=w.getnframes()/w.getframerate();source_channels=w.getnchannels()
     pcm=out/'TheScream-stereo.wav'
-    subprocess.run(['ffmpeg','-v','error','-y','-i',str(source),'-ac','2','-ar','22050','-c:a','pcm_s16le',str(pcm)],check=True)
+    # Do the gain and linked limiting in floating point. Compensate lookahead
+    # so the first attack and release still align with the original animation.
+    mastering='aresample=22050,aformat=sample_fmts=dbl,alimiter=level_in=1.77827941:limit=0.944061:attack=4:release=65:level=false:latency=true'
+    subprocess.run(['ffmpeg','-v','error','-y','-i',str(source),'-af',mastering,'-ac','2','-ar','22050','-c:a','pcm_s16le',str(pcm)],check=True)
     with wave.open(str(pcm),'rb') as w:frames=w.getnframes();rate=w.getframerate();samples=array.array('h',w.readframes(frames))
     peak=max(abs(v) for v in samples);target=math.floor(32767*10**(args.peak_dbfs/20));gain=target/max(1,peak)
     for attempt in range(8):
@@ -62,6 +65,6 @@ def main():
         for i in range(0,64,8):text+='        '+', '.join(map(str,c['coefficients'][i:i+8]))+',\n'
         text+='    }\n};\n'
     text+='#endif\n';(out/'scream.h').write_text(text);(out/'TheScream.adpcm').write_bytes(blob)
-    meta={'source_sha256':hashlib.sha256(source.read_bytes()).hexdigest(),'adpcm_sha256':hashlib.sha256(blob).hexdigest(),'header_sha256':hashlib.sha256(text.encode()).hexdigest(),'source_duration':duration,'source_channels':source_channels,'sample_rate':rate,'channels':2,'samples_per_channel':frames,'adpcm_bytes':len(blob),'rom_address':'0x02100000','encoded_channels':channel_meta,'peak_ceiling_dbfs':args.peak_dbfs,'joint_normalization_gain':gain,'native_voice_volume':32767,'encoder':'https://github.com/depp/vadpcm','encoder_commit':'413d52043a928c5fac066ccda1e69b73c7f7132b','encoder_options':['--dither','none','-p','4'],'processing':'22050 Hz stereo; shared peak normalization; native VADPCM; original stereo balance, pitch and duration; no EQ, reverb, harmonics, echoes or duplicated gain layer','mix_weights':{'provided_scream':1,'previous_roar_effect':0}}
+    meta={'source_sha256':hashlib.sha256(source.read_bytes()).hexdigest(),'adpcm_sha256':hashlib.sha256(blob).hexdigest(),'header_sha256':hashlib.sha256(text.encode()).hexdigest(),'source_duration':duration,'source_channels':source_channels,'sample_rate':rate,'channels':2,'samples_per_channel':frames,'adpcm_bytes':len(blob),'rom_address':'0x02100000','encoded_channels':channel_meta,'peak_ceiling_dbfs':args.peak_dbfs,'joint_normalization_gain':gain,'native_voice_volume':32767,'encoder':'https://github.com/depp/vadpcm','encoder_commit':'413d52043a928c5fac066ccda1e69b73c7f7132b','encoder_options':['--dither','none','-p','4'],'mastering_filter':mastering,'processing':'22050 Hz stereo; +5 dB into a stereo-linked lookahead limiter; shared peak normalization; native VADPCM; original stereo balance, pitch and duration; no EQ, reverb, harmonics, echoes or duplicated gain layer','mix_weights':{'provided_scream':1,'previous_roar_effect':0}}
     (out/'scream.json').write_text(json.dumps(meta,indent=2)+'\n');print(json.dumps(meta,indent=2))
 if __name__=='__main__':main()

@@ -12,6 +12,8 @@
 static struct {u8* actor;u32 uid;} displays[13];
 static u32 active,file,page,age,text_clock,held_buttons,finished,empty,intro,last_timer,built,begun,voiced_page,voice_cooldown;
 static u32 pose_ready;
+enum { HINT_QUESTION=5, HINT_REPLY=6, NO_KEY_HINT=5 };
+static u32 hint_owner, last_key;
 static u32 sequence; /*0 dialogue,1 independent key/lock motion,2 report,3 rescue,4 banana departure*/
 /* Enlarge only the owned cage assembly about its fixed floor center.
  * Tiny, the native room and camera are independent of this display group. */
@@ -229,8 +231,37 @@ static const char* release[3][6]={
 };
 static const char* counts[5]={"ONE LOCK LEFT.","TWO LOCKS LEFT.","THREE LOCKS LEFT.","FOUR LOCKS LEFT.","FIVE LOCKS LEFT."};
 static const char* remaining[6]={"KRUSHA",0,"KEEP LOOKING!",0,0,0};
-static const char* gone[6]={"TINY","HE'S OUT. BETTER","FIND THE OTHERS.",0,0,0};
+static const char* gone[6]={"TINY","HE'S OUT.","BETTER GET BACK.",0,0,0};
+static const char* ask_hint[6]={"TINY","GOT ANY CLUE WHERE","THE OTHER KEYS","MIGHT BE?",0,0};
+static const char* ask_last[6]={"TINY","GOT ANY CLUE WHERE","THE LAST KEY IS?",0,0,0};
+/* @ reserves an inline position for the owner's rotating key. */
+static const char* key_hint[][6]={
+    {"KRUSHA","THE YELLOW KEY @ IS","RIGHT IN FRONT OF","DONKEY'S NOSE!",0,0},
+    {"KRUSHA","RED KEY @... DID YOU","LOOK BEHIND YOUR EARS?",0,0,0},
+    {"KRUSHA","I SAW K. ROOL EAT","THE BLUE KEY @. CHECK","WHAT CAME OUT THE","OTHER SIDE.",0},
+    {"KRUSHA","SAW BUTTERFINGERS","TAKE THE PURPLE KEY @","TO THE FACTORY.",0,0},
+    {"KRUSHA","CAN'T FIND THE GREEN","KEY @? IS CHUNKY TOO","CHUNKY TO CLIMB AND","SWING? WELL... HE","CAN BANANAPORT."},
+    {"KRUSHA","FIRST FREE MORE KONGS.","EACH KEY HAS ITS","DESIGNATED KONG.",0,0}
+};
+static void finishOrHint(void) {
+    if (intro || empty) {finished=1;return;}
+    u32 collected=krushaRecruitmentKeys(file);
+    u32 missing=31u & ~collected;
+    last_key=missing && !(missing & (missing-1));
+    static const u8 priority[]={3,2,1,0,4};
+    hint_owner=NO_KEY_HINT;
+    for (int i=0;i<5;i++) {
+        u32 owner=priority[i];
+        if (!(collected&(1u<<owner)) && krushaOriginalKongUnlocked(owner)) {
+            hint_owner=owner;
+            break;
+        }
+    }
+    sequence=HINT_QUESTION;page++;
+}
 static const char** lines(void) {
+    if (sequence==HINT_QUESTION) return last_key ? ask_last : ask_hint;
+    if (sequence==HINT_REPLY) return key_hint[hint_owner];
     if (empty) return gone;
     if (sequence==3) return release[page<3?page:2];
     if (intro && page<FIRST_PAGE_COUNT) return first[page];
@@ -380,15 +411,36 @@ static Gfx* draw(Gfx* dl,void* actor) {
     Gfx*(*print)(Gfx*,s16,s16,s16,char*,u32)=(void*)0x806FC530;
     u32 remaining=text_clock/4;
     s32(*width)(s16,char*)=(void*)0x806FBD5C;
+    s16 key_x=0,key_y=0;
     s32 rows=0;for (int i=1;i<6;i++) if (text[i]) rows++;
     for (int i=1;i<6;i++) if (text[i]) {
-        char prefix[96];u32 n=length(text[i]),shown=remaining<n?remaining:n;
-        for (u32 j=0;j<shown;j++) prefix[j]=text[i][j];
-        prefix[shown]=0;
+        char prefix[104];u32 n=length(text[i]),shown=remaining<n?remaining:n;
         remaining-=shown;
         if (shown) {
+            /* The typewriter counts the key as one character. Measure the
+             * expanded line before revealing it so later text never shifts. */
+            char full[104];
+            u32 used=0,visible=0;
+            int icon_center=-1;
+            for (u32 j=0;j<n;j++) {
+                if (text[i][j]=='@' && sequence==HINT_REPLY) {
+                    full[used]=0;
+                    int left=width(6,full);
+                    for (int k=0;k<5;k++) full[used++]=' ';
+                    full[used]=0;
+                    if (j<shown) icon_center=left+width(6,full);
+                } else full[used++]=text[i][j];
+                if (j<shown) visible=used;
+            }
+            full[used]=0;
+            for (u32 j=0;j<visible;j++) prefix[j]=full[j];
+            prefix[visible]=0;
             guScaleF(matrix,.65f,.65f,1);
-            matrix[3][0]=center*4-1.3f*width(6,(char*)text[i]);
+            matrix[3][0]=center*4-1.3f*width(6,full);
+            if (icon_center>=0) {
+                key_x=matrix[3][0]+1.3f*icon_center;
+                key_y=center_y*4-rows*22+(i-1)*44+16;
+            }
             matrix[3][1]=center_y*4-rows*22+(i-1)*44;
             guMtxF2L(matrix,matrices+9+i);
             dl->words.w0=0xDA380003;dl->words.w1=(u32)(matrices+9+i)&0x1FFFFFFF;dl++;
@@ -396,7 +448,7 @@ static Gfx* draw(Gfx* dl,void* actor) {
             dl=print(dl,6,0,0,prefix,0);
         }
     }
-    if (sequence==3 && page==1 && text_clock>=characters()*4) {
+    if (key_x || (sequence==3 && page==1 && text_clock>=characters()*4)) {
         /* Same eight RGBA16 silver CB frames as the existing pickup/HUD.
          * Immediate native image drawing uses its bounded frame cache;
          * no per-frame sprite actors or texture allocations are introduced. */
@@ -406,7 +458,14 @@ static Gfx* draw(Gfx* dl,void* actor) {
         gDPSetCombineMode(dl++,G_CC_MODULATEIA_PRIM,G_CC_MODULATEIA_PRIM);
         dl->words.w0=0xDA380007;dl->words.w1=0x020000C0;dl++;
         dl->words.w0=0xDA380003;dl->words.w1=0x02000180;dl++;
-        dl=widescreenImage(dl,7202+((ObjectModel2Timer>>2)&7),0,2,44,44,center*4,center_y*4+120,2.4f,2.4f,180,0);
+        if (key_x) {
+            /* Interleave the 16 native poses with 16 bubble-only in-betweens. */
+            u32 step=(ObjectModel2Timer>>1)&31;
+            int image=(step&1) ? PRISON_HINT_IMAGE+16*hint_owner+(step>>1)
+                               : krushaKeyTurnImage(hint_owner,step>>1);
+            dl=widescreenImage(dl,image,0,2,44,44,key_x,key_y,1.55f,1.55f,180,0);
+        }
+        else dl=widescreenImage(dl,7202+((ObjectModel2Timer>>2)&7),0,2,44,44,center*4,center_y*4+120,2.4f,2.4f,180,0);
     }
     return dl;
 }
@@ -440,7 +499,8 @@ int krushaPrisonSceneTick(void) {
     if (!context() || !begun) return 1;
     if (ObjectModel2Timer<last_timer) {krushaPrisonSceneReset();return 1;}
     last_timer=ObjectModel2Timer;
-    if (finished) return ++age>30;
+    /* On a post-rescue visit, start the exit eight ticks after Tiny's bubble closes. */
+    if (finished) return ++age >= (empty ? 8 : 31);
     if (sequence==4) {departure();return 0;}
     ((void(*)(void*,void*,u8))0x8068C350)(draw,Player,3);
     if (sequence==1) {
@@ -489,10 +549,11 @@ int krushaPrisonSceneTick(void) {
     krushaPrisonSceneTrace[1]=page;krushaPrisonSceneTrace[2]=age;
     krushaPrisonSceneTrace[3]=(empty?2:intro?0:1);
     krushaPrisonSceneTrace[6]=krushaRecruitmentKeys(file);krushaPrisonSceneTrace[7]=krushaRecruitmentLocks(file);
-    krushaPrisonSceneTrace[10]=text_clock;krushaPrisonSceneTrace[11]=characters();
+    u32 character_count=characters();
+    krushaPrisonSceneTrace[10]=text_clock;krushaPrisonSceneTrace[11]=character_count;
     /* Halve only the fully revealed gray-banana interval, not the reading
      * time or native A/Z speech pacing. */
-    u32 duration=characters()*4+((sequence==3 && page==1)?180:120);if (duration<180) duration=180;
+    u32 duration=character_count*4+((sequence==3 && page==1)?180:120);if (duration<180) duration=180;
     if (text_clock>=duration && age>=45) {
         text_clock=0;age=0;
         if (intro && sequence==0 && page+1==FIRST_PAGE_COUNT) {krushaRecruitmentMarkIntro(file);krushaPrisonSceneTrace[5]++;}
@@ -515,7 +576,9 @@ int krushaPrisonSceneTick(void) {
                 }
             }
         }
-        else if (sequence==2 || empty) finished=1;
+        else if (sequence==HINT_QUESTION) {sequence=HINT_REPLY;page++;}
+        else if (sequence==HINT_REPLY || empty) finished=1;
+        else if (sequence==2) finishOrHint();
         else if (intro && page<FIRST_PAGE_COUNT) {
             page++;
             if (page==FIRST_PAGE_COUNT && !krushaPrisonPendingKeys(file)) {
@@ -524,7 +587,7 @@ int krushaPrisonSceneTick(void) {
             }
         } else if (krushaPrisonPendingKeys(file)) {
             sequence=1;page++;krushaPrisonTurnBegin(file);
-        } else finished=1;
+        } else finishOrHint();
     }
     return 0;
 }

@@ -4,6 +4,12 @@ set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 TOOL_ROOT=${DK64_TOOL_ROOT:-"$ROOT/tools"}
 mkdir -p "$TOOL_ROOT/"{downloads,packages,n64chain,armips-src,build-tools/bin}
+if ! command -v xdelta3 >/dev/null && [[ ! -x "$TOOL_ROOT/build-tools/usr/bin/xdelta3" ]]; then
+  (cd "$TOOL_ROOT/packages" && apt-get -o Acquire::Retries=0 download xdelta3)
+  for package in "$TOOL_ROOT"/packages/xdelta3_*.deb; do
+    dpkg-deb -x "$package" "$TOOL_ROOT/build-tools"
+  done
+fi
 if [[ ! -f "$TOOL_ROOT/downloads/n64chain-linux-9.1.0.tgz" ]]; then
   curl -fL https://github.com/tj90241/n64chain/releases/download/9.1.0/n64chain-linux.tgz \
     -o "$TOOL_ROOT/downloads/n64chain-linux-9.1.0.tgz"

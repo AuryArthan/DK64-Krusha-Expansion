@@ -84,6 +84,41 @@ def payloads(rom, read_file):
     return [tint(frame, color) for color in COLORS]
 
 
+def halfway_key_pose(left, right):
+    """Match the silhouette of each scanline before blending its shaded texels."""
+    size = 44
+    frames = [struct.unpack('>1936H', data) for data in (left, right)]
+    output = [0] * (size * size)
+    for y in range(size):
+        rows = [frame[y*size:(y+1)*size] for frame in frames]
+        spans = []
+        for row in rows:
+            solid = [i for i, pixel in enumerate(row) if pixel & 1]
+            spans.append((solid[0], solid[-1]+1) if solid else None)
+        if not any(spans):
+            continue
+        a, b = spans
+        a, b = a or b, b or a
+        start, end = (a[0]+b[0])/2, (a[1]+b[1])/2
+        for x in range(math.floor(start), math.ceil(end)):
+            t = (x+.5-start)/(end-start)
+            alpha = red = green = blue = 0.
+            for row, (lo, hi) in zip(rows, (a, b)):
+                source = lo + t*(hi-lo) - .5
+                ix = math.floor(source)
+                for col in (ix, ix+1):
+                    if 0 <= col < size and row[col] & 1:
+                        weight = .5*(1-abs(source-col))
+                        alpha += weight
+                        red += weight*(row[col] >> 11)
+                        green += weight*(row[col] >> 6 & 31)
+                        blue += weight*(row[col] >> 1 & 31)
+            if alpha >= .5:
+                output[y*size+x] = (round(red/alpha)<<11 | round(green/alpha)<<6 |
+                                    round(blue/alpha)<<1 | 1)
+    return struct.pack('>1936H', *output)
+
+
 def append_rotation_assets(path):
     """Seventy-five remaining frames in unused29, AFTER the Mirror bank.
 
@@ -115,6 +150,15 @@ def append_rotation_assets(path):
     from mirror_world_prints import BOOK_AND_DOOR_BANK, book_and_door_payloads
     assert len(files) == BOOK_AND_DOOR_BANK
     files += book_and_door_payloads(source, read_file)
+    import adventure_model
+    assert len(files) == adventure_model.FIRST
+    files += adventure_model.payloads(Path("rom/dk64.z64").read_bytes(), read_file)
+    # Only the dialogue resolver uses these extra poses. Even frames reuse
+    # the existing pause art, including frame zero across the loop boundary.
+    assert len(files) == 278  # PRISON_HINT_BANK
+    poses = [colored_key_frame(frames[0]), *colored_frames]
+    halfway = [halfway_key_pose(pose, poses[(i+1) % 16]) for i, pose in enumerate(poses)]
+    files += [tint(pose, color) for color in COLORS for pose in halfway]
     start = (len(source) + 15) & ~15
     end = start + (len(files) + 1) * 4
     offsets = []

@@ -1,7 +1,7 @@
 {
   "source_sha256": "cb7c9891b77ec814648983b656143659c97b23448cccd5095620b29a8e32c118",
-  "adpcm_sha256": "06ea226c6d50b8e1e7d0ef4d8c95fb9bbe5e1d18f04812ab7285b33f66900389",
-  "header_sha256": "d06d006d19576489b92d339d0bd210175a7afb04cb9151e19c99ec16a0b7c60b",
+  "adpcm_sha256": "3f13b082e6c4a05d9065a1140e8f235a497cc7349b86e389ca2aaf0b751bf027",
+  "header_sha256": "eb9fb1c2747d47ca74c7faa3f43eca2edd6ead2e48c1576aed362e79cd4f25a2",
   "source_duration": 3.5604791666666666,
   "source_channels": 2,
   "sample_rate": 22050,
@@ -15,22 +15,22 @@
       "rom_address": "0x02100000",
       "offset": 0,
       "adpcm_bytes": 44163,
-      "adpcm_sha256": "c24a4db711ccc47347adae906f33c3022c8d5a070ade6967b2d100304852e8e0",
-      "decoded_peak": 29291,
-      "decoded_peak_dbfs": -0.9743147226683102
+      "adpcm_sha256": "32f4967e38c4a50d74de7ea987a98aaeafb5e30fede5a86064466327d2f51f3d",
+      "decoded_peak": 30929,
+      "decoded_peak_dbfs": -0.5016811277778253
     },
     {
       "name": "right",
       "rom_address": "0x0210AC90",
       "offset": 44176,
       "adpcm_bytes": 44163,
-      "adpcm_sha256": "476a76236c9f33e7f78293b05b8eb190827a379198dd0c4540c332cf25f73667",
-      "decoded_peak": 30591,
-      "decoded_peak_dbfs": -0.5971252187466674
+      "adpcm_sha256": "736a233649c4b7a43dd34819a129f64588ba6b241e682f89c96a1abeb9723e42",
+      "decoded_peak": 30811,
+      "decoded_peak_dbfs": -0.5348828195584936
     }
   ],
   "peak_ceiling_dbfs": -0.5,
-  "joint_normalization_gain": 0.9603574695484712,
+  "joint_normalization_gain": 0.9899326834977515,
   "native_voice_volume": 32767,
   "encoder": "https://github.com/depp/vadpcm",
   "encoder_commit": "413d52043a928c5fac066ccda1e69b73c7f7132b",
@@ -40,7 +40,8 @@
     "-p",
     "4"
   ],
-  "processing": "22050 Hz stereo; shared peak normalization; native VADPCM; original stereo balance, pitch and duration; no EQ, reverb, harmonics, echoes or duplicated gain layer",
+  "mastering_filter": "aresample=22050,aformat=sample_fmts=dbl,alimiter=level_in=1.77827941:limit=0.944061:attack=4:release=65:level=false:latency=true",
+  "processing": "22050 Hz stereo; +5 dB into a stereo-linked lookahead limiter; shared peak normalization; native VADPCM; original stereo balance, pitch and duration; no EQ, reverb, harmonics, echoes or duplicated gain layer",
   "mix_weights": {
     "provided_scream": 1,
     "previous_roar_effect": 0

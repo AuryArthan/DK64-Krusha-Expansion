@@ -35,4 +35,5 @@
 .importobj "obj/src_widescreen.o"
 .importobj "obj/src_z_completion_crates.o"
 .importobj "obj/src_z_klump_colors.o"
+.importobj "obj/src_z_stage40.o"
 .importobj "obj/src_z_texture_identity.o"

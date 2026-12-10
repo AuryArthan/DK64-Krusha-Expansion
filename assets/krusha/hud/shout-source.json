@@ -1,17 +1,17 @@
 {
-  "source_filename": "input_files/krusha-shout.png",
-  "source_sha256": "8914ccb783bd25dd71402dab7a5a89161149dae09824891e303f39e1e09d1ac2",
+  "source_filename": "shout.png",
+  "source_sha256": "9ff51af7ac0876b891f8d7e37c7b6a481d391ef4bd606edb9c1b80471189c3c3",
   "source_dimensions": [
-    1224,
-    1224
+    946,
+    946
   ],
   "texture_dimensions": [
     64,
     64
   ],
-  "texture_sha256": "0a1c64271964c2f197b99029cdb654ba8c4c0a50a0a0e9cea726f00f5568d8b0",
+  "texture_sha256": "ec2b539ba9bfa7d5fa9b0ebb0e989165e7167c99b9f4ae5a1e45595a8b659018",
   "preparation": "Pillow RGBA LANCZOS from full source to48x48, centered in transparent64x64 frame;25% smaller in each axis; no crop or runtime scaling",
-  "purpose": "Krusha instrument-energy HUD sprite only",
+  "purpose": "Primitive Roar HUD and pause inventory. The shout pad uses the same source with its own enlarged fit.",
   "texture_ids": [
     7600,
     7601

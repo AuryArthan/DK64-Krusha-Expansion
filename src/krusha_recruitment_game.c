@@ -15,6 +15,14 @@ int krushaRecruitmentContext(void) {
      * the actual Adventure mode and exclude the frontend explicitly. */
     return DetectAdventure() && Gamemode==6 && CurrentMap!=80;
 }
+/* Kong Battle can report the Adventure mode value while spawning its players.
+ * Check the arena even before the native controller count is initialized. */
+int krushaBattleMap(void) {
+    return CurrentMap==107 || CurrentMap==109 || CurrentMap==190 || CurrentMap==192;
+}
+int krushaSinglePlayerAdventure(void) {
+    return krushaRecruitmentContext() && *(u8*)0x807FC928==1 && !krushaBattleMap();
+}
 int krushaRecruitmentPlayable(void) {
     return krushaRecruitmentContext() && CurrentMap!=RECRUITMENT_ROOM_MAP &&
         !krushaPrisonVisitBusy() && krushaAvailable(krushaProgressActiveFile());
@@ -38,7 +46,7 @@ void krushaRecruitmentTick(void) {
         krushaRecruitmentTrace[1]++;
 }
 void krushaRecruitmentPlayerSpawn(s32 exit,u8 player) {
-    if (!player && krushaRecruitmentContext()) {
+    if (!player && krushaSinglePlayerAdventure()) {
         krushaRecruitmentTick();
         /* A real native DK spawn, not a Krusha actor with a borrowed ID.
          * Animals and every non-Adventure/multiplayer path remain native. */

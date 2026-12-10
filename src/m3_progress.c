@@ -65,7 +65,10 @@ void m3SpeedOwnership(void) {
 void m3ProgressTick(void) {
     m3KasplatTick();
     if (CurrentMap!=25) lesson_scene=lesson_greeted=0;
-    if (!DetectAdventure()) return;
+    /* Monkey Smash uses the native instrument stock for its match rules.
+     * Player one's sixth record belongs to the battle while on these maps. */
+    extern int krushaBattleMap(void);
+    if (!DetectAdventure() || krushaBattleMap()) return;
     int guns=0, instruments=0;
     for (int k=0;k<5;k++) {
         guns |= MovesBase[k].weapon_bitfield;

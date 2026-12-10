@@ -70,14 +70,39 @@ def tint(data,kind):
         result+=struct.pack('>H',a[0]<<11|a[1]<<6|a[2]<<1|v&1)
     return bytes(result)
 
+def enlarge_pad_glyph(model):
+    """Expand only the two portrait quads of the private instrument pad."""
+    # The donor's last vertex load draws the face in two halves. Scale both
+    # about the same center so their duplicated seam vertices stay together.
+    load_command, address = struct.unpack_from('>2I', model, 0x2E0)
+    assert (load_command, address) == (0x01008010, 0x080002E0)
+    vertex_base, = struct.unpack_from('>I', model, 0x48)
+    start = vertex_base + (address & 0xFFFFFF)
+    points = [struct.unpack_from('>hhh', model, start + 16*i) for i in range(8)]
+    assert points[0] == (-27, 17, -44) and points[5] == (39, 17, 47)
+    cx = (points[0][0] + points[5][0]) / 2
+    cz = (points[0][2] + points[5][2]) / 2
+    out = bytearray(model)
+    for i, (x, y, z) in enumerate(points):
+        struct.pack_into('>hhh', out, start + 16*i,
+                         round(cx + 1.08*(x-cx)), y, round(cz + 1.08*(z-cz)))
+    return bytes(out)
+
+
 def pad_portrait():
     from PIL import Image
     face=Image.open(ROOT/'assets/krusha/hud/krusha-shout-source.png').convert('RGBA')
-    face.thumbnail((58,58),Image.Resampling.LANCZOS)
-    # The native metal/purple pad already supplies the circular base. Only
-    # its floating instrument glyph is replaced; transparent corners matter.
-    top=Image.new('RGBA',(64,64))
-    top.alpha_composite(face,((64-face.width)//2,(64-face.height)//2))
+    # The 58-texel glyph grows to 64.96. Downsample about the tile center
+    # before cropping so opposite sides keep the same half-texel alignment.
+    patch=Image.new('RGBA',(68*25,68*25))
+    size=round(58*1.12*25)
+    offset=(patch.width-size)//2
+    patch.alpha_composite(face.resize((size,size),Image.Resampling.LANCZOS),(offset,offset))
+    full=patch.resize((68,68),Image.Resampling.LANCZOS)
+    # Every texel surviving RGBA5551 alpha must fit the native tile.
+    bounds=full.getchannel('A').point(lambda a: 255 if a>=128 else 0).getbbox()
+    assert bounds and bounds[0]>=2 and bounds[1]>=2 and bounds[2]<=66 and bounds[3]<=66
+    top=full.crop((2,2,66,66))
     # Pad glyph uses two32x64 texture halves, upside-down like native art.
     top=top.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
     def encode(im):return b''.join(struct.pack('>H',(r>>3)<<11|(g>>3)<<6|(b>>3)<<1|int(a>=128)) for r,g,b,a in im.getdata())
@@ -98,6 +123,7 @@ def payloads(rom):
     # private. Model2 texture streaming must restore their external IDs on
     # unload (see z_texture_identity.c), rather than table27's storage IDs.
     pad=remap_model(read_file(rom,4,171),{i:7430+n for n,i in enumerate(PAD_TEXTURES) if n>=4})
+    pad=enlarge_pad_glyph(pad)
     from klump_colors import skin_choice, armored_belly
     # 1051 and 1052 wrap the pouch walls. 1053 closes the same six pouches.
     materials={0x104D:'skin', 0x104E:'gear', 0x104F:'gear', 0x1050:'gear',

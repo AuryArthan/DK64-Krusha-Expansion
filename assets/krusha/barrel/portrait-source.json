@@ -1,15 +1,15 @@
 {
-  "source_filename": "krusha-face-source-new.png",
-  "source_sha256": "298ead5e004936f81b00f83826ab48be62c8d1ee28e99764624c41525158dde9",
+  "source_filename": "grin.png",
+  "source_sha256": "7c770a75b1474b7552b3436a172045e984d6bb28eff0bc885de4593850535667",
   "source_dimensions": [
-    256,
-    256
+    930,
+    930
   ],
   "portrait_dimensions": [
     64,
     64
   ],
-  "portrait_sha256": "3d27fd9539df91a6f09030bb7d065eb62b468efffc7de7057416f568b7236fca",
+  "portrait_sha256": "6f8862cdcc7917525101964c54ce5aa2d4b4836d7fd81292f33d26f4f3a3a098",
   "portrait_resampler": "Pillow RGBA LANCZOS, full square; no cropping",
   "startup_dimensions": [
     232,

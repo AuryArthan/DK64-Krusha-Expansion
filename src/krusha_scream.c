@@ -44,8 +44,8 @@ void krushaPlayScream(void) {
     osSetThreadPri(0, 0x1A);
     if (krushaScreamHandle) krushaNativeStopSound(krushaScreamHandle);
     if (krushaScreamRightHandle) krushaNativeStopSound(krushaScreamRightHandle);
-    // Maximum valid native volume. The encoded stereo waveform is jointly
-    // peak-normalized with a small margin, preserving its original balance.
+    // Both voices play at full level. The stereo-linked limiter and peak
+    // margin are baked into the sample by build/prepare_scream.py.
     krushaNativeStartSound(&left_bank, 1, 32767, 0, 1.0f, 0, &krushaScreamHandle);
     krushaNativeStartSound(&right_bank, 1, 32767, 127, 1.0f, 0, &krushaScreamRightHandle);
     osSetThreadPri(0, 0xA);

@@ -105,6 +105,6 @@ Gfx* krushaIntroTitle(Gfx* dl, u8 alpha, f32 offset) {
                               0, 0, 0, TEXEL0, TEXEL0, 0, PRIMITIVE, 0);
     dl = command(dl, 0xE3001201, 0);
     return widescreenImage(dl, 44, 0, 2, 224, 144,
-        *(s16*)0x80744490 / 2, *(s16*)0x80744494 / 2 - 20 + offset,
+        *(s16*)0x80744490 / 2, *(s16*)0x80744494 / 2 - 12 + offset,
         1.0f, 1.0f, 0, 0.0f);
 }

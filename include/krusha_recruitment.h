@@ -32,6 +32,8 @@ int krushaRecruitmentKeyHidden(int map,int object_id);
 int krushaRecruitmentKeyContact(short runtime_id,unsigned char player,unsigned short type);
 void krushaRecruitmentKeyOwner(short map,short object_id,unsigned char* flags);
 void krushaKeyFlashTick(void);
+#define PRISON_HINT_IMAGE 10200
+#define PRISON_HINT_BANK 278
 int krushaKeyTurnImage(int owner, int frame);
 int krushaRecruitmentKeyEffect(short type);
 int krushaRecruitmentKeyModel(int type,int mirror);

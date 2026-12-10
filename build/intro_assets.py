@@ -26,17 +26,19 @@ def prepare(rom):
                        ((value >> 1) & 31) * 255 // 31, 255 * (value & 1)))
     vanilla = Image.new('RGBA', (224, 128))
     vanilla.putdata(pixels)
-    # Eight transparent rows above and below keep the vanilla screen anchor.
+    # Put all 16 spare rows below the vanilla logo for the taller wordmark.
+    # krushaIntroTitle moves the combined image down eight texels to match.
     title = Image.new('RGBA', (224, 144))
-    title.paste(vanilla, (0, 8))
+    title.paste(vanilla, (0, 0))
     expansion = Image.open(assets / 'expansion-source.png').convert('RGBA')
-    assert expansion.size == (2172, 724)
-    # Exact 1.36 enlargement about the old (72,112) midpoint, now(72,120)
-    # after padding. A25x local grid represents130.56x43.52 exactly while
-    # retaining LANCZOS filtering and whole native texel output.
-    patch = Image.new('RGBA', (132*25, 46*25))
-    patch.alpha_composite(expansion.resize((3264, 1088), Image.Resampling.LANCZOS), (18, 31))
-    title.alpha_composite(patch.resize((132, 46), Image.Resampling.LANCZOS), (6, 97))
+    # Even dimensions on the fine grid keep the inset centered on both axes.
+    grid = 40
+    height = round(41.65 * grid)
+    width = 2 * round(height * expansion.width / (2 * expansion.height))
+    inset = expansion.resize((width, height), Image.Resampling.LANCZOS)
+    patch = Image.new('RGBA', (125 * grid, 48 * grid))
+    patch.alpha_composite(inset, ((patch.width - width) // 2, (patch.height - height) // 2))
+    title.alpha_composite(patch.resize((125, 48), Image.Resampling.LANCZOS), (10, 89))
     # The ROM's RGBA5551 has binary alpha. Explicit coverage threshold avoids
     # turning faint resampling fringes into opaque dark speckles.
     title.putalpha(title.getchannel('A').point(lambda a: 255 if a >= 128 else 0))

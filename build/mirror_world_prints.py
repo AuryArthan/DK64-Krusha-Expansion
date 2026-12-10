@@ -68,12 +68,13 @@ MATERIALS.extend(EXTRA_PRINTS)
 
 # These were added after the machine animation frames in table 29. Keep
 # the older print and animation slots stable for their existing consumers.
-BOOK_AND_DOOR_PRINTS = (0x06C, 0x61E, 0x074, 0x075, 0xAB2, 0xAB4, 0xAB6, 0xAB8, 0x3B1)
+BOOK_AND_DOOR_PRINTS = (0x06C, 0x61E, 0x074, 0x075, 0xAB2, 0xAB4, 0xAB6, 0xAB8, 0x3B1, 0x017)
 BOOK_AND_DOOR_BANK = 245
 BOOK_AND_DOOR_TOKEN = 7950
 CASTLE_DOOR_PARTNERS = {0xAB2: 0xAB4, 0xAB4: 0xAB2, 0xAB6: 0xAB8, 0xAB8: 0xAB6}
 MAP_PRINTS[185] += tuple(CASTLE_DOOR_PARTNERS)
 MAP_PRINTS[43] = (0x61E,)  # The captain’s log in the three-Kong shipwreck.
+MAP_PRINTS[1] = (0x017,)  # Vertical FUNKY'S print on the green board.
 for map_id in (90, 91, 93, 94, 200):
     MAP_PRINTS[map_id] = (0x06C,)
 for map_id in (203, 204, 205, 206, 207, 215):
@@ -86,7 +87,12 @@ def book_and_door_payloads(rom, read):
     for material in BOOK_AND_DOOR_PRINTS:
         assert not read(rom, 25, material_token(material))
         raw = read(rom, 25, partners.get(material, material))
-        if material == 0x3B1:  # Sidewall of the miniature Factory race arch.
+        if material == 0x017:
+            # S runs up the board, T across it. Reverse rows of CI4 indices
+            # so the letters stay in place from bottom to top. Retain the TLUT.
+            assert len(raw) == 32 * 32
+            output.append(b''.join(raw[p:p+32] for p in range(len(raw)-32, -1, -32)))
+        elif material == 0x3B1:  # Sidewall of the miniature Factory race arch.
             assert len(raw) == 64 * 32 * 2
             output.append(reflect_rgba(raw, 64))
         elif material in (0x074, 0x075):  # One 64x64 I8 page per side of the fold.
