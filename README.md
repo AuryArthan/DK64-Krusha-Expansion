@@ -2,7 +2,9 @@
 
 <p align="center"><img src="docs/screenshots/krusha-expansion-logo.webp" width="378" alt="Krusha Expansion"></p>
 
-**Recruit Krusha as the sixth playable character in Donkey Kong 64.** The Kremling from Battle Mode has a cell of his own on DK Isles. Get him out and he’ll take his place in the tag barrel, put Funky’s bazooka to work, and help himself to a share of the bananas. His adventure adds **24 Golden Bananas** across the seven main worlds and DK Isles.
+**Recruit Krusha as the sixth playable character in Donkey Kong 64.** The Kremling from Battle Mode has a cell of his own on DK Isles. Get him out and he’ll take his place in the tag barrel, put Funky’s bazooka to work, and help himself to a share of the bananas.
+
+The expansion gives Krusha a new, higher-detail character model for Adventure Mode. His adventure adds **24 Golden Bananas** across the seven main worlds and DK Isles.
 
 **[Download the latest published BPS patch](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/latest/download/DK64-Krusha-Expansion.bps)** · [How to play](#how-to-play) · [Build and modify the hack](CONTRIBUTING.md)
 
@@ -34,6 +36,11 @@ Big Klump throws three red grenades in a low arc. A grenade or a belly hit costs
 | <img src="docs/screenshots/bazooka-outside-crankys-lab.png" width="384" alt="Krusha fires a lime-green bazooka round outside Cranky’s lab in Jungle Japes."> | <img src="docs/screenshots/forest-three-red-grenades.png" width="384" alt="Three red grenades hang in the air as Krusha faces an armored Klump with a gold spike on his blue helmet."> |
 
 Krusha can lift boulders, ride Bananaports, photograph Banana Fairies with the shared camera, fight for Battle Crowns, and feed his silver bananas to Troff ’n’ Scoff to help open the boss door.
+
+<p align="center">
+  <img src="docs/screenshots/krusha-model-orbit.gif" width="720" alt="The camera circles both Krusha models as they walk in step with their bazookas."><br>
+  <em>Krusha’s original Multiplayer model (left) and his new Adventure model (right).</em>
+</p>
 
 ## Follow the silver bananas
 
