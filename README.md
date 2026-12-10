@@ -1,6 +1,6 @@
 # Donkey Kong 64 · Krusha Expansion
 
-<p align="center"><img src="docs/screenshots/krusha-expansion-logo.webp" width="378" alt="Krusha Expansion"></p>
+<p align="center"><img src="docs/screenshots/krusha-expansion-logo.webp" width="399" alt="Krusha Expansion"></p>
 
 **Recruit Krusha as the sixth playable character in Donkey Kong 64.** The Kremling from Battle Mode has a cell of his own on DK Isles. Get him out and he’ll take his place in the tag barrel, put Funky’s bazooka to work, and help himself to a share of the bananas.
 
@@ -49,10 +49,6 @@ Krusha has **350 silver bananas** to find, 50 in each of the seven main worlds. 
 Each main world **and DK Isles** holds three Golden Bananas for him. A silver-haired Kasplat, Big Klump, and a caged Golden Banana. The pause menu tracks Krusha’s haul alongside the other five. Krusha’s collectibles bring full completion to **111%**.
 
 Your first victory over K. Rool unlocks a surprise back on DK Isles.
-
-| A blueprint payday at Snide’s HQ | A beaver can still get ya |
-| --- | --- |
-| <img src="docs/screenshots/snides-reward.png" width="384" alt="Krusha celebrating a Golden Banana at Snide’s counter"> | <img src="docs/screenshots/japes-cage-bazooka.png" width="384" alt="Krusha fires a lime-green round toward a caged Golden Banana, with a silver bunch on the roof."> |
 
 ## Play your way
 
