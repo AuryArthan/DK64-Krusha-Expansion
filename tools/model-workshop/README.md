@@ -22,7 +22,7 @@ python3 tools/extract.py ../../rom/dk64.z64 --patched-rom /path/to/your/patched.
 xdg-open local/expanded/index.html
 ```
 
-The higher-detail model is present in **v1.2.0-rc2**. The extractor also supports the earlier stage 40 prototype. **v1.1.3** uses the original Multiplayer model for Krusha in both modes, so use the base-ROM command for that version. Each extraction writes a new directory and preserves existing libraries and edits.
+The higher-detail model is included in **v1.2.0**. The extractor also supports the earlier stage 40 prototype. **v1.1.3** uses the original Multiplayer model for Krusha in both modes, so use the base-ROM command for that version. Each extraction writes a new directory and preserves existing libraries and edits.
 
 The viewer opens on Krusha. Choose **Adventure** or **Multiplayer**, select an animation, pause and scrub to a frame. **Show weapon** switches hands and equipment. Use the textured, solid and mesh-edge views to inspect seams in motion. The source `index.html` also accepts a loose OBJ for a static preview.
 

@@ -69,17 +69,17 @@ A fresh game starts with **Krusha enabled**, **tag barrels required**, and the o
 
 1. Apply the **Krusha Expansion BPS patch** to a clean, big-endian **Donkey Kong 64 (USA)** ROM (`.z64`) with a BPS patcher such as Floating IPS. The source ROM’s SHA-1 is `CF806FF2603640A748FCA5026DED28802F1F4A50`.
 2. Open the patched ROM in **Mupen64Plus with Glide64mk2**, or **Mupen64Plus-Next with GLideN64** in RetroArch. Use **8 MB Expansion Pak**, **EEPROM 16K** and **CountPerOp = 1**. Keep framebuffer emulation enabled with GLideN64.
-3. Start a **fresh Adventure file** for the recruitment campaign. For a 16:9 display, enable Widescreen inside DK64, set the emulator display to 16:9, and leave its separate widescreen hack off.
+3. Start a fresh Adventure file or continue your v1.1.3 Adventure save. For a 16:9 display, enable Widescreen inside DK64, set the emulator display to 16:9, and leave its separate widescreen hack off.
 
 ### Compatibility and limits
 
-- This patch targets the USA release. Keep old saves with their respective ROMs, and load emulator states only on the exact build that created them. [Earlier Krusha + Tag Anywhere release (v0.6.1)](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/tag/v0.6.1)
+- This patch targets the USA release. Back up your native Adventure save when upgrading. Emulator save states require the exact ROM build that created them. [Earlier Krusha + Tag Anywhere release (v0.6.1)](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/tag/v0.6.1)
 - The original five retain their exclusive puzzle moves, boss assignments and banana medals. Krusha’s 50 silver bananas per world count toward his personal total and can be donated.
 - Testing has focused on single-player Adventure in emulation. Original N64 hardware, multiplayer and a complete end-to-end 111% playthrough remain unverified. [Testing and compatibility](docs/testing.md)
 
 ## Behind the hack
 
-**Arthan** directed and playtested the expansion, supplied the scream recording and title artwork, and selected and refined Krusha’s portrait. The project used **OpenAI Codex** for implementation, debugging and emulator testing, and AI-assisted artwork for the portrait.
+**Arthan** directed and playtested the expansion, created Krusha’s Adventure model, supplied the scream recording and title artwork, and selected and refined Krusha’s portrait. The project used **OpenAI Codex** for implementation, debugging and emulator testing, and AI-assisted artwork for the portrait.
 
 **Isotarge and the DK crew** built the Tag Anywhere hack that this expansion grew from. Their character-switching code, Speed Mode and ROM-building tools provided its foundation. [Original Tag Anywhere project and credits](https://github.com/Isotarge/dk64-tag-anywhere)
 

@@ -55,6 +55,10 @@ Two past bugs make good regression targets. A state that moved Chunky directly f
 
 Testing has concentrated on emulated Adventure mode. Physical N64 hardware, the full multiplayer mode and a complete start-to-111% playthrough remain unverified.
 
+## v1.2.0 verification
+
+A clean public-source build and the USA release patch both reproduced RC5 byte for byte. All 29 gameplay and Speed Mode checks passed on that ROM. The roof landing test passed for both normal and mirrored geometry. The Model Workshop extracted 12 character models and 465 animations from the original and patched ROMs. The Multiplayer Krusha actor matched the original USA actor byte for byte. A native v1.1.3 Adventure file also loaded on DK Isles with Krusha’s rescue and all five keys and locks intact. [Release fingerprints](releases/v1.2.0.json)
+
 ## v1.1.3 verification
 
 A clean checkout reproduced the tested USA ROM and BPS byte for byte. The full gameplay regression suite passed on that ROM, including Funky’s first sale, Candy’s lesson, and the first roar after a same-map death. All 189 ground pickups matched the campaign data. Krusha collected each of the four raised Bananaport bunches for five bananas in its own world. [Release fingerprints](releases/v1.1.3.json)
