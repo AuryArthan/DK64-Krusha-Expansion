@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cold-boot gameplay regressions for Primitive Roar and Krusha's first shop visits."""
+"""Cold-boot regressions for Primitive Roar, shop visits and crown-arena Kasplats."""
 import argparse
 import binascii
 import hashlib
@@ -34,7 +34,7 @@ def field(record, start, width, value=None):
     return result
 
 
-def normal_fixture(seed, owns_roar):
+def normal_fixture(seed, owns_roar, test_crown=False):
     data = bytearray(seed.read_bytes())
     if len(data) != 2048 or data[2032:2038] != b'K14.0\0':
         raise ValueError('Expected a K14.0 native Adventure EEPROM')
@@ -56,6 +56,9 @@ def normal_fixture(seed, owns_roar):
         rec[0x1c5 // 8] |= 1 << (0x1c5 % 8)
         for flag in (0x175, 0x176):
             rec[flag // 8] &= ~(1 << (flag % 8))  # first shop introductions
+        if test_crown:
+            for flag in (0x1fc, 0x267):  # Chunky's Isles blueprint and Snide's room crown
+                rec[flag // 8] &= ~(1 << (flag % 8))
         rec[488:] = binascii.crc32(rec[:488]).to_bytes(4, 'big')
         data[offset:offset + 492] = rec
     if not found:
@@ -240,9 +243,57 @@ def respawn():
             ready(d.status(), ISLES) and d.mem(moves + 8, 'u16') == 6)
 
 
+def check_chunky_kasplat(label, map_id, expected_hair, expected_drop):
+    deadline = time.monotonic() + 40
+    while time.monotonic() < deadline:
+        scene = d.scene(label)
+        if scene['map'] != map_id:
+            raise RuntimeError(f'Left map {map_id} before observing the Kasplat')
+        for actor in scene['loaded_actors']:
+            if actor['type'] != 245:
+                continue
+            ptr = int(actor['pointer'], 16)
+            if not d.mem(ptr + 0x60) & 0x10:
+                continue
+            # The bug restores the blueprint on an update after native spawn.
+            d.wait_frames(4)
+            if not any(a['type'] == 245 and a['pointer'] == actor['pointer']
+                       for a in d.scene(label)['loaded_actors']):
+                continue
+            palette = d.mem(ptr + 0x158)
+            actual = [d.mem(palette + 0xC, 'u16'), d.mem(ptr + 0x15F, 'u8')]
+            d.check(label, actual == [expected_hair, expected_drop], actual)
+            return
+        d.cmd(wait=.1)
+    raise RuntimeError(f'Kasplat did not spawn in {label}')
+
+
+def crown():
+    # Both enemies belong to Chunky and resolve to DK Isles. Only the lobby
+    # Kasplat should advertise and drop the still-uncollected Isles blueprint.
+    d.cmd(fixture_map=174)
+    until('Galleon lobby underwater entrance',
+          lambda s: s['map'] == 174 and s['frame'] > 90 and s.get('player', {}).get('state') in (78, 79))
+    d.cmd(position=[760, 125, 882])
+    check_chunky_kasplat('Galleon lobby Kasplat has green hair and a blueprint', 174, 1, 1)
+    transition(195)
+    d.place([366, 8, 253], facing=0, wait=.7)
+    d.press('Control_L', .23, 1.4)
+    d.check('Krusha lifted the boulder covering the crown pad', d.status()['player']['state'] == 0x48)
+    d.cmd(position=[405, 8, 310], facing=1024, wait=.4)
+    d.press('Control_L', .25, 1.3)
+    d.place([361, 8, 280], wait=1)
+    for _ in range(8):
+        if d.status()['map'] != 195:
+            break
+        d.press('z', .23, .65)
+    until('native pad enters Bish Bash Brawl', lambda s: s['map'] == 158 and s['frame'] > 35)
+    check_chunky_kasplat('Bish Bash Brawl Kasplat has black hair and no blueprint', 158, 5, 0)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--case', choices=['all', 'shops', 'respawn'], default='all')
+    parser.add_argument('--case', choices=['all', 'shops', 'respawn', 'crown'], default='all')
     parser.add_argument('--seed', type=Path, help='Use a copy of an existing Isles-ready K14.0 EEPROM for a focused case')
     args = parser.parse_args()
     if args.seed and args.case == 'all':
@@ -277,7 +328,7 @@ if __name__ == '__main__':
                     and all(check['passed'] for check in speed['checks']),
                     str(speed_report.relative_to(run)))
         d.results['source_eeprom_sha256'] = hashlib.sha256(seed.read_bytes()).hexdigest()
-        image = normal_fixture(seed, owns_roar=args.case == 'respawn')
+        image = normal_fixture(seed, owns_roar=args.case == 'respawn', test_crown=args.case in ('all', 'crown'))
         md5 = hashlib.md5(rom.read_bytes()).hexdigest()[:8].upper()
         (run / 'saves' / f'Donkey Kong 64 (local build)-{md5}.eep').write_bytes(image)
         (run / 'config').mkdir()
@@ -288,6 +339,8 @@ if __name__ == '__main__':
             shops()
         if args.case in ('all', 'respawn'):
             respawn()
+        if args.case in ('all', 'crown'):
+            crown()
         d.results['complete'] = True
     except Exception as exc:
         d.results['error'] = repr(exc)

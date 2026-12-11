@@ -31,11 +31,13 @@ The suite boots an erased EEPROM for the existing Speed Mode test. It checks imm
 - **Funky and Candy.** Krusha buys the bazooka, shows the equip animation, and fires one round outside. Candy then demonstrates Primitive Roar, leaves his wallet alone, and grants a roar he can use outside. Each shop checks for the other shop’s animation too.
 - **Death on DK Isles.** Krusha summons Big Klump with eight charges. The test puts him within reach with one health and waits for a real hit, death, and same-map respawn. While the new map clock is still below the original roar timestamp, the first Z + C-Up must start the roar, take his counter from seven to six, and return control.
 
-Run this after changing shop purchases, roar handling or map transitions, and before preparing a release. A failed check exits nonzero. The terminal prints the new profile under `runtime/tests/gameplay-*/`. Its `logs/gameplay.json` records the ROM SHA-256, observations and outcome. The nested Speed Mode profile keeps its own report.
+- **Crown arena.** With Chunky’s Isles blueprint uncollected, check his green-haired Kasplat in Galleon’s lobby and his black-haired opponent in Bish Bash Brawl. Enter the arena through the pad in Snide’s room and check the native drop flag.
+
+Run this after changing shop purchases, roar handling, Kasplats or map transitions, and before preparing a release. A failed check exits nonzero. The terminal prints the new profile under `runtime/tests/gameplay-*/`. Its `logs/gameplay.json` records the ROM SHA-256, observations and outcome. The nested Speed Mode profile keeps its own report.
 
 The full suite passed on the published v1.1.2 ROM in about five minutes. Two separate v1.1.1 runs reproduced the original failures. Funky played the roar clip, and the first roar after death left seven charges.
 
-For one scenario, append `--case respawn` or `--case shops`. To skip the Speed Mode setup for a focused run, also pass `--seed /path/to/save.eep` with an Isles-ready K14.0 Adventure in file 1. The test works on a copy. Use `DK64_TEST_ROM` to select another build with a matching adjacent `.sym`; keep the original USA ROM at `rom/dk64.z64` for the native shop doorway coordinates. `DK64_TOOL_ROOT` can point at an existing emulator installation and `DK64_DISPLAY` at a free private X display.
+For one scenario, append `--case respawn`, `--case shops` or `--case crown`. To skip the Speed Mode setup for a focused run, also pass `--seed /path/to/save.eep` with an Isles-ready K14.0 Adventure in file 1. The test works on a copy. Use `DK64_TEST_ROM` to select another build with a matching adjacent `.sym`; keep the original USA ROM at `rom/dk64.z64` for the native shop doorway coordinates. `DK64_TOOL_ROOT` can point at an existing emulator installation and `DK64_DISPLAY` at a free private X display.
 
 ## Start a new Adventure in the emulator
 

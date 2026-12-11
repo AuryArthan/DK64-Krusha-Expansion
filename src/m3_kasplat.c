@@ -77,7 +77,11 @@ void m3KasplatInit(u8 color) {
         if (krushaEnabled() && DetectAdventure() && color<5 && (*(u32*)(actor+0x60)&0x10)) {
             int (*level)(int,int)=(void*)0x805FF030;
             int world=level(CurrentMap,1);
-            if (world<8) {
+            /* Vanilla suppresses blueprints in map classes 9 and 10 before
+             * resolving the parent world. A crown fight can inherit DK Isles. */
+            const u8* mapLevels=(const u8*)0x807445E0;
+            u8 mapLevel=mapLevels[(u8)CurrentMap];
+            if (world<8 && mapLevel!=9 && mapLevel!=10) {
                 static const u8 owners[5]={3,4,1,2,0};
                 int (*held)(int,int,int,int)=(void*)0x80731A04;
                 int uncollected=!held(0x1D5,world,world,owners[color]);
