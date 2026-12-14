@@ -83,7 +83,7 @@ In the ROM patch, a fresh game starts with **Krusha enabled**, **tag barrels req
 
 ### Rekongpiled mod
 
-The **Krusha Expansion mod v1.0.0** runs in **DK64 Rekongpiled v1.0.3**. The installation guide shows how to assemble `krusha-expansion.nrm` from your clean USA ROM and the published **v1.2.1 BPS**, install it from the Mods menu, and configure Tag Anywhere, Speed Mode and Mirror Mode. Rekongpiled opens the clean USA ROM and keeps its Adventure saves separate from the ROM patch. [Installation, settings and compatibility](rekongpiled-mod/)
+The **Krusha Expansion mod v1.0.0** runs in **DK64 Rekongpiled v1.0.3**. The installation guide shows how to assemble `krusha-expansion.nrm` from your clean USA ROM and the published **v1.2.1 BPS**, install it from the Mods menu, and configure Tag Anywhere, Speed Mode and Mirror Mode. Rekongpiled opens the clean USA ROM and keeps its Adventure saves separate from the ROM patch. [DK64 Rekongpiled on GitHub](https://github.com/Rainchus/Donkey-Kong-64-Recompiled) · [Installation, settings and compatibility](rekongpiled-mod/)
 
 ## Behind the hack
 
