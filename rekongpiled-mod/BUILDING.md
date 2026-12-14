@@ -13,7 +13,7 @@ cmake --build build/toolchain --parallel 4 --target RecompModTool
 DK64_ROM="/path/to/Donkey Kong 64 (USA).z64" ./tools/build-mod.sh
 ```
 
-By default the build uses `../release-assets/v1.2.0/DK64-Krusha-Expansion.bps`. Set `KRUSHA_PATCH` to an absolute path if your copy of that patch is elsewhere. The build extracts the shared asset generators, data, and C sources from the original **v1.2.0** tag into its ignored build directory. This pins the mod’s inputs even as the ROM hack advances. You can point `KRUSHA_ROM_SOURCE` to an existing checkout of that exact tagged source instead.
+By default the build uses `../release-assets/v1.2.1/DK64-Krusha-Expansion.bps`. Set `KRUSHA_PATCH` to an absolute path if your copy of that patch is elsewhere. The build extracts the shared asset generators, data, and C sources from the original **v1.2.0** tag into its ignored build directory. This pins the mod’s inputs even as the ROM hack advances. You can point `KRUSHA_ROM_SOURCE` to an existing checkout of that exact tagged source instead.
 
 If the checked-out dependencies already exist outside this project, place symlinks to the pinned trees at `upstream/rekongpiled`, `upstream/n64recomp`, and `upstream/tag-anywhere`. You can reuse compiled tools by passing `CLANG_MIPS`, `LLD_MIPS`, and `RECOMP_MOD_TOOL` as environment variables with the tools’ absolute paths. `PYTHON` selects the Python interpreter for the compiler build. No Rekongpiled executable build is needed for an external mod.
 

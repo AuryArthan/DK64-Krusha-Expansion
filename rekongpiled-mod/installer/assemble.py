@@ -333,8 +333,8 @@ def main():
     parser.add_argument('--kit',type=Path,required=True)
     parser.add_argument('--rom',type=Path,required=True)
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument('--patch',type=Path,help='Published Krusha Expansion v1.2.0 BPS')
-    source.add_argument('--expanded-rom',type=Path,help='Already patched v1.2.0 ROM')
+    source.add_argument('--patch',type=Path,help='Published Krusha Expansion v1.2.1 BPS')
+    source.add_argument('--expanded-rom',type=Path,help='Already patched v1.2.1 ROM')
     parser.add_argument('--output',type=Path,required=True)
     args = parser.parse_args()
     if args.output.exists():
@@ -343,7 +343,7 @@ def main():
         recipe = json.loads(kit.read('recipe.json'))
         clean = verified(args.rom.read_bytes(),recipe['clean_sha256'],'Clean USA ROM')
         if args.patch:
-            patch = verified(args.patch.read_bytes(),recipe['patch_sha256'],'v1.2.0 patch')
+            patch = verified(args.patch.read_bytes(),recipe['patch_sha256'],'v1.2.1 patch')
             expanded = apply_bps(clean,patch)
         else:
             expanded = args.expanded_rom.read_bytes()

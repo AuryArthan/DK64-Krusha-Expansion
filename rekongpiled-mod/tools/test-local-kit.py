@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory(prefix='dk64 local install ') as temp:
     assert hashlib.sha256(dest.read_bytes()).hexdigest() == digest
     bad = directory/'wrong-input.bin'
     bad.write_bytes(b'Wrong game or patch')
-    for candidate, source, check in [(bad,patch,'Clean USA ROM'), (rom,bad,'v1.2.0 patch')]:
+    for candidate, source, check in [(bad,patch,'Clean USA ROM'), (rom,bad,'v1.2.1 patch')]:
         target = directory/'rejected.nrm'
         result = assemble(candidate, source, target)
         assert result.returncode and check in result.stderr and not target.exists(), result.stderr

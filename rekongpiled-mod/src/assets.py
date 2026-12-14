@@ -6,7 +6,7 @@ out = root/'build/prototype'
 stock = (root/'build/inputs/baserom.us.z64').read_bytes()
 rom = (root/'build/inputs/expanded.z64').read_bytes()
 assert hashlib.sha1(stock).hexdigest() == 'cf806ff2603640a748fca5026ded28802f1f4a50'
-assert hashlib.sha256(rom).hexdigest() == '8d1be008323f547edd75db15fc208be6fead3b877237ee8eb9853fb808c28e30'
+assert hashlib.sha256(rom).hexdigest() == '418e23cbd1a50fd8e2b18c47b7320b151adce8e050104ad2bf4b00fbf9e72930'
 def file(data, tab, index):
     base = 0x101c50
     table = base + struct.unpack_from('>I',data,base+4*tab)[0]

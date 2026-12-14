@@ -2,7 +2,7 @@
 
 Recruit Krusha on DK Isles and play his Adventure campaign in the stock **DK64 Rekongpiled 1.0.3** player. This mod includes Krusha’s higher-detail model, moves, five-key recruitment quest, silver collectibles and 24 Golden Bananas.
 
-Use the **Krusha Expansion v1.0.0 installer kit** from the project’s releases. It puts the mod together locally from your clean USA DK64 ROM and the published **ROM hack v1.2.0 BPS**. Import the generated `krusha-expansion.nrm` with **Mods → Manage Mods → Install Mods**. [Install instructions](installer/README.md) · [Project releases](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases)
+Use the **Krusha Expansion v1.0.0 installer kit** from the project’s releases. It puts the mod together locally from your clean USA DK64 ROM and the published **ROM patch v1.2.1 BPS**. Import the generated `krusha-expansion.nrm` with **Mods → Manage Mods → Install Mods**. [Install instructions](installer/README.md) · [Download the installer kit](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/krusha-expansion-rekongpiled-v1.0.0.zip)
 
 Configure the three optional settings in the mod card before starting a game.
 

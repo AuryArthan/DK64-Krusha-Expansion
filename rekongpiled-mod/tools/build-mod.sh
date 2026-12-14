@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 dest=build/prototype
 rom="${DK64_ROM:-$PWD/../rom/dk64.z64}"
-patch_file="${KRUSHA_PATCH:-$PWD/../release-assets/v1.2.0/DK64-Krusha-Expansion.bps}"
+patch_file="${KRUSHA_PATCH:-$PWD/../release-assets/v1.2.1/DK64-Krusha-Expansion.bps}"
 clang="${CLANG_MIPS:-clang-19}"
 linker="${LLD_MIPS:-ld.lld-19}"
 mod_tool="${RECOMP_MOD_TOOL:-$PWD/build/toolchain/RecompModTool}"

@@ -6,7 +6,7 @@
 
 The expansion gives Krusha a new, higher-detail character model for Adventure Mode. His adventure adds **24 Golden Bananas** across the seven main worlds and DK Isles.
 
-**[Download the ROM patch](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.0/DK64-Krusha-Expansion.bps)** · **[Play with Rekongpiled](rekongpiled-mod/)** · [Build and modify the hack](CONTRIBUTING.md)
+**[Download the ROM patch v1.2.1](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/DK64-Krusha-Expansion.bps)** · **[Play with Rekongpiled](rekongpiled-mod/)** · [Build and modify the hack](CONTRIBUTING.md)
 
 <p align="center">
   <a href="https://youtu.be/voPL2KKmz4I"><img src="docs/screenshots/gameplay-highlights.png" width="480" alt="Watch Krusha Expansion gameplay highlights on YouTube"></a><br>
@@ -81,7 +81,7 @@ In the ROM patch, a fresh game starts with **Krusha enabled**, **tag barrels req
 
 ### Rekongpiled mod
 
-The **Krusha Expansion mod v1.0.0** runs in **DK64 Rekongpiled v1.0.3**. The installation guide shows how to assemble `krusha-expansion.nrm` from your USA ROM and the v1.2.0 BPS, install it from the Mods menu, and configure Tag Anywhere, Speed Mode and Mirror Mode. Rekongpiled opens the clean USA ROM and keeps its Adventure saves separate from the ROM patch. [Installation, settings and compatibility](rekongpiled-mod/)
+The **Krusha Expansion mod v1.0.0** runs in **DK64 Rekongpiled v1.0.3**. The installation guide shows how to assemble `krusha-expansion.nrm` from your clean USA ROM and the published **v1.2.1 BPS**, install it from the Mods menu, and configure Tag Anywhere, Speed Mode and Mirror Mode. Rekongpiled opens the clean USA ROM and keeps its Adventure saves separate from the ROM patch. [Installation, settings and compatibility](rekongpiled-mod/)
 
 ## Behind the hack
 
