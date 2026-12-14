@@ -6,7 +6,9 @@
 
 The expansion gives Krusha a new, higher-detail character model for Adventure Mode. His adventure adds **24 Golden Bananas** across the seven main worlds and DK Isles.
 
-**[Download the ROM patch v1.2.1](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/DK64-Krusha-Expansion.bps)** · **[Play with Rekongpiled](rekongpiled-mod/)** · [Build and modify the hack](CONTRIBUTING.md)
+**[Download the ROM patch](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/DK64-Krusha-Expansion.bps)** · **[Download the MOD for Rekongpiled](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/krusha-expansion-rekongpiled-v1.0.0.zip)** · [Build and modify the hack](CONTRIBUTING.md)
+
+The Rekongpiled download includes an installer that assembles the `.nrm` from your USA ROM and the v1.2.1 BPS. [Rekongpiled installation guide](rekongpiled-mod/installer/README.md)
 
 <p align="center">
   <a href="https://youtu.be/voPL2KKmz4I"><img src="docs/screenshots/gameplay-highlights.png" width="480" alt="Watch Krusha Expansion gameplay highlights on YouTube"></a><br>

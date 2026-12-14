@@ -1,8 +1,8 @@
 # Build and modify Krusha Expansion
 
-This guide covers the ROM patch. The Rekongpiled mod has its own build and packaging instructions. [Rekongpiled mod source and tools](rekongpiled-mod/)
+[Build the ROM patch](#build-the-rom-patch) · [Build the Rekongpiled mod](#build-the-rekongpiled-mod)
 
-## Build v1.2.0
+## Build the ROM patch
 
 The supported developer setup is Linux x86-64 on an Ubuntu-compatible distribution. You’ll need Git, curl, tar, make, host C and C++ compilers, apt/dpkg, and Pillow available to `/usr/bin/python3`. Setup installs its compiler, assembler and compression tools into a local cache. Setup also supplies xdelta3 if your system does not already have it.
 
@@ -16,6 +16,21 @@ The supported developer setup is Linux x86-64 on an Ubuntu-compatible distributi
 ```
 
 The playable file is `rom/dk64-krusha-dev.z64`. The builder also writes the BPS to `runtime/krusha/dk64-krusha-adventure.bps`. You can reuse an existing compatible tool cache by exporting `DK64_TOOL_ROOT` as its absolute path. [Release fingerprints](docs/releases/v1.2.0.json)
+
+## Build the Rekongpiled mod
+
+Use the same clean USA ROM at `rom/dk64.z64` and the published **v1.2.1 BPS**. On Linux x86-64, install Python 3.11 or newer with Pillow, LLVM 19 Clang and LLD with MIPS support, CMake 3.20 or newer, a C++20 toolchain, Git, Bash, patch, tar and GNU readelf. Then run these commands from the repository root.
+
+```sh
+git fetch origin tag v1.2.0
+cd rekongpiled-mod
+./tools/checkout-sources.sh
+cmake -S upstream/n64recomp -B build/toolchain -DCMAKE_BUILD_TYPE=Release
+cmake --build build/toolchain --parallel 4 --target RecompModTool
+KRUSHA_PATCH="/path/to/DK64-Krusha-Expansion.bps" ./tools/build-mod.sh
+```
+
+The build reads shared source and placement data from the pinned v1.2.0 Git tag. It uses the v1.2.1 BPS for the game data needed by the mod. Import the resulting `build/prototype/krusha-expansion.nrm` from the **Mods** menu in DK64 Rekongpiled 1.0.3. See the detailed build guide for reusing an existing toolchain or building and testing the installer ZIP. [Pinned dependencies and packaging](rekongpiled-mod/BUILDING.md) · [Mod source](rekongpiled-mod/src/)
 
 ## First edit · move one banana
 
