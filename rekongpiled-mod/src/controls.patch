@@ -1,0 +1,215 @@
+--- a/src/tag_anywhere.c
++++ b/src/tag_anywhere.c
+@@ -53,6 +53,8 @@
+ extern u32 global_properties_bitfield;
+ extern Maps current_map;
+ extern s8 is_cutscene_active;
++extern u8 is_autowalking;
++extern s16 playSound(s16, u32, f32, f32, s32, s32);
+ extern u8 D_global_asm_8076A0B1;
+ extern u16 D_global_asm_807FBB34;
+ extern GlobalASMStruct53 D_global_asm_807FB930[64]; // LoadedActorArray
+@@ -74,7 +75,12 @@
+ 	117, // Kong Unlocked: Chunky
+ };
+ 
+-#define TAG_ANYWHERE_KONG_LIMIT 5 // Number of kongs in the tag loop
++#ifdef KRUSHA_BUILTIN_TAG
++extern int krusha_tag_slot_available(void);
++extern int built_in_tag_enabled(void);
++#else
++RECOMP_IMPORT("krusha_prototype", int krusha_tag_slot_available(void));
++#endif
+ 
+ // Tag cooldown / HUD-freeze bookkeeping. Self-contained: driven entirely by
+ // tagAnywhere() each frame.
+@@ -112,11 +118,15 @@
+ 	s32 i;
+ 
+ 	// Note: only called from tagAnywhere() once gPlayerPointer is known non-null.
+-	if (gPlayerPointer->PaaD->unk1F0 & 0x100) return 0; // Seasick
++	if (gPlayerPointer->unk58 >= 2 && gPlayerPointer->unk58 <= 7) {
++        Actor *held = *(Actor **)((u8 *)gPlayerPointer + 0x32C);
++        if (held && held->unk58 == ACTOR_BOULDER) return 0;
++    }
++    if (gPlayerPointer->PaaD->unk1F0 & 0x100) return 0; // Seasick
+ 	if (gPlayerPointer->collision_queue_pointer) return 0;
+ 	if (D_global_asm_807FD888 > 15.0f) return 0; // LZ fadeout in progress - can cause inconsistent graphical crashes
+ 	if (inTransform()) return 0;
+-	if (is_cutscene_active) return 0;
++	if (is_cutscene_active || is_autowalking) return 0;
+ 	if (D_global_asm_807FD798 > 0) return 0; // ModelTwoTouchCount
+ 	if ((tag_locked) || (action_tag_lock)) return 0;
+ 	if (current_map == MAP_TROFF_N_SCOFF) {
+@@ -155,59 +165,30 @@
+ 	}
+ 	s32 offset = current_map >> 3;
+ 	s32 check = current_map % 8;
+-	if (banned_map_btf.as_bytes[offset] & (0x80 >> check)) {
++	// The expansion adds a map and several custom movement states.
++	if ((u32)offset >= sizeof(banned_map_btf.as_bytes) ||
++	    (banned_map_btf.as_bytes[offset] & (0x80 >> check))) {
+ 		return 0;
+ 	}
+ 	s32 control_state = gPlayerPointer->control_state;
+ 	offset = control_state >> 3;
+ 	check = control_state % 8;
+-	if (banned_movement_btf.as_bytes[offset] & (0x80 >> check)) {
++	if ((u32)offset >= sizeof(banned_movement_btf.as_bytes) ||
++	    (banned_movement_btf.as_bytes[offset] & (0x80 >> check))) {
+ 		return 0;
+ 	}
+ 	return 1;
+ }
+ 
+-s32 getTagAnywhereKong(s32 direction) {
+-	s32 i;
+-	s32 next_character;
+-	u8 reached_limit;
+-	u8 pass;
+-
+-	// Get the next unlocked kong in the tag loop in the given direction
+-	next_character = current_character_index + direction;
+-	if (next_character < 0) {
+-		next_character = TAG_ANYWHERE_KONG_LIMIT - 1;
+-	} else if (next_character >= TAG_ANYWHERE_KONG_LIMIT) {
+-		next_character = 0;
+-	}
+-	i = 0;
+-	reached_limit = FALSE;
+-	while (i < TAG_ANYWHERE_KONG_LIMIT) {
+-		pass = FALSE;
+-		if (isFlagSet(kong_unlocked_flags[next_character], 0)) {
+-			pass = TRUE;
+-		}
+-		if (pass) {
+-			break;
+-		} else {
+-			if ((i + 1) == TAG_ANYWHERE_KONG_LIMIT) {
+-				reached_limit = 1;
+-				return current_character_index;
+-			} else {
+-				next_character += direction;
+-				if (next_character < 0) {
+-					next_character = TAG_ANYWHERE_KONG_LIMIT - 1;
+-				} else if (next_character >= TAG_ANYWHERE_KONG_LIMIT) {
+-					next_character = 0;
+-				}
+-			}
+-		}
+-		i++;
+-	}
+-	if (reached_limit) {
+-		return current_character_index;
+-	}
+-	return next_character;
++s32 getTagAnywhereKong(s32 direction, s32 limit) {
++    s32 next = current_character_index;
++    for (s32 i = 0; i < limit; i++) {
++        next += direction;
++        if (next < 0) next = limit - 1;
++        if (next >= limit) next = 0;
++        if (next == 5 || isFlagSet(kong_unlocked_flags[next], 0)) return next;
++    }
++    return current_character_index;
+ }
+ 
+ void changeKong(s32 next_character) {
+@@ -232,7 +213,7 @@
+ 	}
+ 	// Freeze the HUD so counters don't pop in for a few frames after a tag
+ 	if (current_map == MAP_TROFF_N_SCOFF) {
+-		if (!func_global_asm_805FF0C8()) {
++		if (D_global_asm_80754280 && !func_global_asm_805FF0C8()) {
+ 			// hasTurnedInEnoughCBs
+ 			tag_countdown = 3;
+ 			D_global_asm_80754280[0].freeze_timer = 1;
+@@ -282,11 +263,13 @@
+ 	s32 change;
+ 	s32 next_character;
+ 
+-	if (!gPlayerPointer) return;
++	if (!gPlayerPointer || !gPlayerPointer->PaaD) return;
+ 	if (tag_countdown > 0) {
+ 		tag_countdown--;
+ 	}
+-	if (current_map == MAP_TROFF_N_SCOFF) {
++	if (!D_global_asm_80754280) {
++		tag_countdown = 0;
++	} else if (current_map == MAP_TROFF_N_SCOFF) {
+ 		if (tag_countdown == 2) {
+ 			D_global_asm_80754280[0].hud_state = 1;
+ 			if (gPlayerPointer->control_state == 108) {
+@@ -321,7 +304,8 @@
+ 	}
+ 	can_tag_anywhere = canTagAnywhere();
+ 	// Input buffering
+-	if (current_character_index < TAG_ANYWHERE_KONG_LIMIT) {
++	s32 limit = krusha_tag_slot_available() ? 6 : 5;
++	if (current_character_index >= 0 && current_character_index < limit) {
+ 		change = 0;
+ 
+ 		if (D_global_asm_807ECD58 & L_JPAD) {
+@@ -348,11 +332,14 @@
+ 			can_tag_left = FALSE;
+ 			can_tag_right = FALSE;
+ 
+-			next_character = getTagAnywhereKong(change);
++			next_character = getTagAnywhereKong(change, limit);
+ 			if (next_character != current_character_index) {
+ 				// Fix hand state
++				s32 previous = current_character_index;
++				static const s16 tag_voice[] = {560, 103, 218, 182, 198, 0x266};
+ 				changeKong(next_character);
+-				recomp_on_tag_anywhere_tag(current_character_index, next_character);
++				playSound(tag_voice[next_character], 0x4FFF, 63.0f, 1.0f, 0, 0);
++				recomp_on_tag_anywhere_tag(previous, next_character);
+ 			}
+ 		}
+ 	}
+@@ -360,6 +347,9 @@
+ 
+ 
+ RECOMP_CALLBACK("*", dk64recomp_every_frame) void tag_anywhere(void) {
++#ifdef KRUSHA_BUILTIN_TAG
++	if (!built_in_tag_enabled()) return;
++#endif
+ 	if ((is_cutscene_active != 6) && (is_cutscene_active != 3) && (is_cutscene_active != 4) && (is_cutscene_active != 5)) {
+ 		tagAnywhere();
+ 		if ((global_properties_bitfield & 2) == 0) {
+@@ -374,35 +364,6 @@
+ 	}
+ }
+ 
+-typedef struct {
+-    u16 unk0;
+-    s8 unk2;
+-    u8 unk3;
+-    s32 unk4;
+-    s32 unk8;
+-    s16 unkC;
+-    s16 unkE;
+-    s16 unk10;
+-    s16 unk12;
+-} Struct80753EFC;
+-
+-extern Struct80753EFC D_global_asm_80753EF0[];
+-
+-RECOMP_CALLBACK("*", recomp_on_init) void removeChunkyBunch(void) {
+-	s32 i;
+-	
+-	for (i = 0; i < 42; i++) {
+-		switch (D_global_asm_80753EF0[i].unk0) {
+-			case 0x2B:
+-			case 0x208:
+-			case 0x205:
+-			case 0x207:
+-				D_global_asm_80753EF0[i].unkE = 0;
+-				break;
+-		}	
+-	}
+-}
+-
+ RECOMP_EXPORT char get_tag_locked(void) {
+ 	return tag_locked;
+ }

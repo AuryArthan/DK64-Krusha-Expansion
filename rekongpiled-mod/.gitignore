@@ -1,0 +1,7 @@
+/build/
+/upstream/
+__pycache__/
+*.z64
+*.nrm
+*.recipe
+*.eep

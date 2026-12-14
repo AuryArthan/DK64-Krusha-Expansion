@@ -1,0 +1,38 @@
+[manifest]
+id = "krusha_prototype"
+version = "1.0.0"
+display_name = "Krusha Expansion"
+description = "Includes Krusha as a fully playable sixth character, with his own skills, recruitment and collectibles."
+short_description = "Play as Krusha, the sixth character."
+authors = ["Arthan"]
+game_id = "dk64"
+minimum_recomp_version = "1.0.3"
+optional_dependencies = ["dk64_tag_anywhere:1.0.0"]
+
+[[manifest.config_options]]
+id = "tag_anywhere"
+name = "Tag Anywhere"
+description = "Use D-pad Left and Right to switch between unlocked characters in Adventure."
+type = "Bool"
+default = false
+
+[[manifest.config_options]]
+id = "speed_mode"
+name = "Speed Mode"
+description = "Unlocks all six characters and their abilities from the start and shortens some sequences."
+type = "Bool"
+default = false
+
+[[manifest.config_options]]
+id = "mirror_mode"
+name = "Mirror Mode"
+description = "Reflects the world; takes effect when you start the game."
+type = "Bool"
+default = false
+
+[inputs]
+elf_path = "../build/prototype/mod.elf"
+mod_filename = "krusha-expansion"
+func_reference_syms_file = "../upstream/rekongpiled/DK64Syms/dump.toml"
+data_reference_syms_files = ["../upstream/rekongpiled/DK64Syms/data_dump.toml"]
+additional_files = ["../build/prototype/thumb.png"]

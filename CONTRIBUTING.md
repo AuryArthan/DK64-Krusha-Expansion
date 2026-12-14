@@ -1,5 +1,7 @@
 # Build and modify Krusha Expansion
 
+This guide covers the ROM patch. The Rekongpiled mod has its own build and packaging instructions. [Rekongpiled mod source and tools](rekongpiled-mod/)
+
 ## Build v1.2.0
 
 The supported developer setup is Linux x86-64 on an Ubuntu-compatible distribution. You’ll need Git, curl, tar, make, host C and C++ compilers, apt/dpkg, and Pillow available to `/usr/bin/python3`. Setup installs its compiler, assembler and compression tools into a local cache. Setup also supplies xdelta3 if your system does not already have it.
