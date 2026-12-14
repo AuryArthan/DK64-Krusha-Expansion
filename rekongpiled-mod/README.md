@@ -2,7 +2,9 @@
 
 Recruit Krusha on DK Isles and play his Adventure campaign in the stock **DK64 Rekongpiled 1.0.3** player. This mod includes Krusha’s higher-detail model, moves, five-key recruitment quest, silver collectibles and 24 Golden Bananas.
 
-Use the **Krusha Expansion v1.0.0 installer kit** from the project’s releases. It puts the mod together locally from your clean USA DK64 ROM and the published **ROM patch v1.2.1 BPS**. Import the generated `krusha-expansion.nrm` with **Mods → Manage Mods → Install Mods**. [Install instructions](installer/README.md) · [Download the installer kit](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/krusha-expansion-rekongpiled-v1.0.0.zip)
+1. Open a clean USA DK64 ROM in DK64 Rekongpiled. [Get DK64 Rekongpiled v1.0.3](https://github.com/Rainchus/Donkey-Kong-64-Recompiled/releases/tag/v1.0.3)
+2. Download `krusha-expansion.nrm`. [Download the mod](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/krusha-expansion.nrm)
+3. Choose **Mods → Manage Mods → Install Mods**, select the `.nrm`, then enable **Krusha Expansion**.
 
 Configure the three optional settings in the mod card before starting a game.
 
@@ -12,7 +14,7 @@ Configure the three optional settings in the mod card before starting a game.
 | **Speed Mode** | Unlocks all six characters and abilities and shortens some sequences. The unlocks are saved to the active Adventure file. |
 | **Mirror Mode** | Reflects the Adventure world and controls. Start or restart the game to apply it. |
 
-All three settings default to **Off**. Widescreen and camera behavior use Rekongpiled’s own graphics and camera settings. The standalone Tag Anywhere mod takes over the D-pad if both mods are active. For six-way tagging, use the expansion’s switch and disable the standalone mod.
+All three settings default to **Off**. Leave Speed Mode off to play the recruitment quest. For widescreen, set **Settings → Graphics → Aspect Ratio** to **Expand**. Camera behavior follows Rekongpiled’s settings. The standalone Tag Anywhere mod takes over the D-pad if both mods are active. For six-way tagging, use the expansion’s switch and disable the standalone mod.
 
 The mod has its own Adventure save and settings. Emulator save states and the patched ROM’s Adventure save are separate. The original five retain their boss assignments and character-specific puzzles.
 

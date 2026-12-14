@@ -7,7 +7,7 @@ patch="release-assets/$tag/$asset"
 repo=AuryArthan/DK64-Krusha-Expansion
 case "$tag" in
   v1.0.0) [[ $(git rev-parse "$tag^{commit}") == 2199402915fbbe0463c58a87b7054a2c84f408db ]] ;;
-  v1.0.1|v1.0.2|v1.1.0|v1.1.1|v1.1.2|v1.1.3|v1.2.0) [[ $(git rev-parse "$tag^{commit}") == $(git rev-parse HEAD) ]] ;;
+  v1.0.1|v1.0.2|v1.1.0|v1.1.1|v1.1.2|v1.1.3|v1.2.0|v1.2.1) [[ $(git rev-parse "$tag^{commit}") == $(git rev-parse HEAD) ]] ;;
   *) exit 2 ;;
 esac
 manifest=$(git show "$tag:docs/releases/$tag.json")
@@ -15,16 +15,29 @@ manifest=$(git show "$tag:docs/releases/$tag.json")
 digest=$(jq -er .bps_sha256 <<< "$manifest")
 printf '%s  %s\n' "$digest" "$patch" | sha256sum -c -
 
+title="Krusha Expansion $tag"
+if [[ "$tag" == v1.2.1 ]]; then
+  mod_version=$(jq -er .rekongpiled.version <<< "$manifest")
+  [[ "$mod_version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+  mod_asset=krusha-expansion.nrm
+  [[ $(jq -er .rekongpiled.nrm_filename <<< "$manifest") == "$mod_asset" ]]
+  mod_file="release-assets/$tag/$mod_asset"
+  mod_digest=$(jq -er .rekongpiled.nrm_sha256 <<< "$manifest")
+  printf '%s  %s\n' "$mod_digest" "$mod_file" | sha256sum -c -
+  title="Krusha Expansion · ROM patch $tag + Rekongpiled mod $mod_version"
+fi
+
 # Read the approved notes from the tag. GitHub release pages need absolute links.
 notes=$(mktemp)
 trap 'rm -f -- "$notes"' EXIT
 git show "$tag:docs/releases/$tag.md" | sed \
   -e "s|(../../README.md)|(https://github.com/$repo/tree/$tag#readme)|g" \
+  -e "s|(../../rekongpiled-mod/README.md)|(https://github.com/$repo/blob/$tag/rekongpiled-mod/README.md)|g" \
   -e "s|($tag.json)|(https://github.com/$repo/blob/$tag/docs/releases/$tag.json)|g" > "$notes"
 
 if ! gh release view "$tag" -R "$repo" --json id >/dev/null; then
   gh release create "$tag" -R "$repo" --verify-tag --draft \
-    --title "Krusha Expansion $tag" --notes-file "$notes"
+    --title "$title" --notes-file "$notes"
 fi
 metadata=$(gh release view "$tag" -R "$repo" --json databaseId,isDraft)
 id=$(jq -er .databaseId <<< "$metadata")
@@ -68,6 +81,19 @@ if [[ "$actual" != "sha256:$digest" ]]; then
   fi
   [[ $(asset_field "$asset" digest) == "sha256:$digest" ]]
 fi
+
+if [[ "$tag" == v1.2.1 ]]; then
+  actual_mod=$(asset_field "$mod_asset" digest)
+  if [[ "$actual_mod" != "sha256:$mod_digest" ]]; then
+    if [[ "$draft" != true ]]; then
+      echo "Published $tag has a missing or different Rekongpiled mod. Check its assets." >&2
+      exit 1
+    fi
+    gh release upload "$tag" "$mod_file" -R "$repo" --clobber
+    [[ $(asset_field "$mod_asset" digest) == "sha256:$mod_digest" ]]
+  fi
+fi
+
 if [[ "$draft" == true ]]; then
   gh release edit "$tag" -R "$repo" --draft=false --latest
 fi

@@ -6,9 +6,7 @@
 
 The expansion gives Krusha a new, higher-detail character model for Adventure Mode. His adventure adds **24 Golden Bananas** across the seven main worlds and DK Isles.
 
-**[Download the ROM patch](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/DK64-Krusha-Expansion.bps)** · **[Download the MOD for Rekongpiled](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/krusha-expansion-rekongpiled-v1.0.0.zip)** · [Build and modify the hack](CONTRIBUTING.md)
-
-The Rekongpiled download includes an installer that assembles the `.nrm` from your USA ROM and the v1.2.1 BPS. [Rekongpiled installation guide](rekongpiled-mod/installer/README.md)
+**[Download the ROM patch](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/DK64-Krusha-Expansion.bps)** · **[Download the MOD for Rekongpiled](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/krusha-expansion.nrm)** · [Build and modify the hack](CONTRIBUTING.md)
 
 <p align="center">
   <a href="https://youtu.be/voPL2KKmz4I"><img src="docs/screenshots/gameplay-highlights.png" width="480" alt="Watch Krusha Expansion gameplay highlights on YouTube"></a><br>
@@ -83,7 +81,7 @@ In the ROM patch, a fresh game starts with **Krusha enabled**, **tag barrels req
 
 ### Rekongpiled mod
 
-The **Krusha Expansion mod v1.0.0** runs in **DK64 Rekongpiled v1.0.3**. The installation guide shows how to assemble `krusha-expansion.nrm` from your clean USA ROM and the published **v1.2.1 BPS**, install it from the Mods menu, and configure Tag Anywhere, Speed Mode and Mirror Mode. Rekongpiled opens the clean USA ROM and keeps its Adventure saves separate from the ROM patch. [DK64 Rekongpiled on GitHub](https://github.com/Rainchus/Donkey-Kong-64-Recompiled) · [Installation, settings and compatibility](rekongpiled-mod/)
+The **Krusha Expansion mod v1.0.0** runs in **DK64 Rekongpiled v1.0.3** and ships alongside the **v1.2.1 ROM patch**. Open your clean USA ROM in Rekongpiled, install `krusha-expansion.nrm` from the Mods menu, and enable Krusha Expansion. Rekongpiled keeps its own Adventure saves. [DK64 Rekongpiled on GitHub](https://github.com/Rainchus/Donkey-Kong-64-Recompiled) · [Installation, settings and compatibility](rekongpiled-mod/)
 
 ## Behind the hack
 

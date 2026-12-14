@@ -1,6 +1,6 @@
 # Build the Rekongpiled mod
 
-The source build uses Python 3.11 or newer with Pillow, Git, Bash, patch, tar, LLVM 19 Clang and LLD with MIPS support, CMake 3.20 or newer, a C/C++ toolchain with C++20, and GNU readelf. The reference build used Clang 19.1.1 and the pinned RecompModTool on Linux x86-64. The user-facing installer needs only standard-library Python.
+The source build uses Python 3.11 or newer with Pillow, Git, Bash, patch, tar, LLVM 19 Clang and LLD with MIPS support, CMake 3.20 or newer, a C/C++ toolchain with C++20, and GNU readelf. The reference build used Clang 19.1.1 and the pinned RecompModTool on Linux x86-64.
 
 From the main source checkout, fetch the ROM hack tag and enter this directory.
 
@@ -17,7 +17,9 @@ By default the build uses `../release-assets/v1.2.1/DK64-Krusha-Expansion.bps`. 
 
 If the checked-out dependencies already exist outside this project, place symlinks to the pinned trees at `upstream/rekongpiled`, `upstream/n64recomp`, and `upstream/tag-anywhere`. You can reuse compiled tools by passing `CLANG_MIPS`, `LLD_MIPS`, and `RECOMP_MOD_TOOL` as environment variables with the tools’ absolute paths. `PYTHON` selects the Python interpreter for the compiler build. No Rekongpiled executable build is needed for an external mod.
 
-The build writes `build/prototype/krusha-expansion.nrm`. Install that local file in the stock player to test. To reproduce and verify the portable kit, run the following from the same directory.
+The build writes `build/prototype/krusha-expansion.nrm`. Install that local file in the stock player to test. The published release includes the `.nrm` directly.
+
+To reproduce and verify the optional local assembly kit, run the following from the same directory.
 
 ```sh
 python3 tools/make-local-kit.py

@@ -57,6 +57,12 @@ Two past bugs make good regression targets. A state that moved Chunky directly f
 
 Testing has concentrated on emulated Adventure mode. Physical N64 hardware, the full multiplayer mode and a complete start-to-111% playthrough remain unverified.
 
+## v1.2.1 verification
+
+A clean public-source build reproduced the release ROM and BPS byte for byte. All 19 gameplay checks and 13 Speed Mode checks passed on that ROM. The pickup flight test covered ammo, DK’s banana, Krusha’s silver singles and bunches, silver coins, and crystals in mirrored widescreen. DK’s banana was also checked in 4:3 with Mirror Mode on and off.
+
+The `krusha-expansion.nrm` staged for download is byte-identical to the file tested in the stock Linux Rekongpiled v1.0.3 player. Its archive members also match the compiler output. [Release fingerprints](releases/v1.2.1.json)
+
 ## v1.2.0 verification
 
 A clean public-source build and the USA release patch both reproduced the final ROM byte for byte. All 19 gameplay checks and 13 Speed Mode checks passed on that ROM. The arena regression covers both blueprint ownership states, and a combat test confirmed the expected drops for arena, ordinary and silver Kasplats. Earlier release-candidate checks covered the following cases. The roof landing test passed for both normal and mirrored geometry. The Model Workshop extracted 12 character models and 465 animations from the original and patched ROMs. The Multiplayer Krusha actor matched the original USA actor byte for byte. A native v1.1.3 Adventure file also loaded on DK Isles with Krusha’s rescue and all five keys and locks intact. [Release fingerprints](releases/v1.2.0.json)

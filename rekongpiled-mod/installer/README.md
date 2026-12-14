@@ -1,4 +1,6 @@
-# Install Krusha Expansion v1.0.0 for DK64 Rekongpiled
+# Assemble Krusha Expansion v1.0.0 locally
+
+The steps here use the optional local assembly kit produced by the source build. Players can install the released `.nrm` directly. [Direct download and installation](https://github.com/AuryArthan/DK64-Krusha-Expansion/tree/v1.2.1/rekongpiled-mod)
 
 You need Python 3, the clean big-endian USA DK64 ROM you use for Rekongpiled, and the published **Krusha Expansion v1.2.1 BPS**. The clean ROM’s SHA-1 is `cf806ff2603640a748fca5026ded28802f1f4a50`. The two version numbers belong to different releases. [Get the v1.2.1 BPS](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/DK64-Krusha-Expansion.bps)
 
