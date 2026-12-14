@@ -12,6 +12,15 @@ s32 mirrorSceneEnabled(void) {
     return mirrorModeEnabled && CurrentMap != 40 && CurrentMap != 80;
 }
 
+void mirrorPickupDestination(s32 item, f32* x, f32* y, f32* z) {
+    void (*nativeDestination)(s32, f32*, f32*, f32*) = (void*)0x806F8170;
+    nativeDestination(item, x, y, z);
+    /* Pickup flights start at the world object and draw under the mirrored
+     * perspective. Reflect the camera-space HUD target to land on its
+     * original screen side. The HUD itself uses an unmirrored projection. */
+    if (item >= 0 && mirrorSceneEnabled()) *x = -*x;
+}
+
 typedef struct { u32 address, normal, mirrored; } MirrorPatch;
 static const MirrorPatch patches[] = {
     /* A developed photo is five 32-pixel tiles across. Read the same 160
