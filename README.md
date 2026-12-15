@@ -75,25 +75,32 @@ Enjoy Krusha Expansion with [DK64 Rekongpiled](https://dk64recomp.com/) and its 
 
 1. Apply the **[Krusha Expansion BPS patch](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/DK64-Krusha-Expansion.bps)** to a clean, big-endian **Donkey Kong 64 (USA)** ROM (`.z64`) with a BPS patcher such as Floating IPS. The source ROM’s SHA-1 is `CF806FF2603640A748FCA5026DED28802F1F4A50`.
 2. Open the patched ROM in **Mupen64Plus with Glide64mk2**, or **Mupen64Plus-Next with GLideN64** in RetroArch. Use **8 MB Expansion Pak**, **EEPROM 16K** and **CountPerOp = 1**. Keep framebuffer emulation enabled with GLideN64.
-3. Start a fresh Adventure file or continue your v1.1.3 Adventure save. For a 16:9 display, enable Widescreen inside DK64, set the emulator display to 16:9, and leave its separate widescreen hack off.
+3. For a 16:9 display, enable Widescreen inside DK64, set the emulator display to 16:9, and leave its separate widescreen hack off.
 
 [Krusha Expansion on ROMhacking.net](https://www.romhacking.net/hacks/9534/)
 
-### Compatibility and limits
-
-- This patch targets the USA release. Back up your native Adventure save when upgrading. Emulator save states require the exact ROM build that created them. [Earlier Krusha + Tag Anywhere release (v0.6.1)](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/tag/v0.6.1)
-- The original five retain their exclusive puzzle moves, boss assignments and banana medals. Krusha’s 50 silver bananas per world count toward his personal total and can be donated.
-- Testing has focused on single-player Adventure in emulation. Original N64 hardware, multiplayer and a complete end-to-end 111% playthrough remain unverified. [Testing and compatibility](docs/testing.md)
-
 ### Rekongpiled mod
 
-The **Krusha Expansion mod v1.0.0** runs in **DK64 Rekongpiled v1.0.3** and ships alongside the **v1.2.1 ROM patch**. Open your clean USA ROM in Rekongpiled, install [krusha-expansion.nrm](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/krusha-expansion.nrm) from the Mods menu, and enable Krusha Expansion. Rekongpiled keeps its own Adventure saves. [DK64 Rekongpiled on GitHub](https://github.com/Rainchus/Donkey-Kong-64-Recompiled) · [Installation, settings and compatibility](rekongpiled-mod/)
+The **Krusha Expansion mod v1.0.0** ships alongside the **v1.2.1 ROM patch**. If you’re playing with Rekongpiled, skip the BPS patch.
+
+1. Open a clean, unpatched **Donkey Kong 64 (USA)** ROM in [DK64 Rekongpiled v1.0.3](https://github.com/Rainchus/Donkey-Kong-64-Recompiled/releases/tag/v1.0.3).
+2. Download [krusha-expansion.nrm](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/krusha-expansion.nrm) and choose **Mods → Manage Mods → Install Mods**.
+3. Select the downloaded file and enable **Krusha Expansion**.
+
+[Rekongpiled mod settings and compatibility](rekongpiled-mod/)
+
+## Compatibility and limitations
+
+- **ROM patch saves.** In-game Adventure saves are compatible across all v1.x releases to date. Back up your save before upgrading. Emulator save states require the exact ROM build that created them.
+- **Rekongpiled saves.** The mod keeps its own Adventure saves. Progress does not transfer between the mod and the patched ROM.
+- **Other mods.** To use Tag Anywhere with all six characters in Rekongpiled, enable it in Krusha Expansion and disable the standalone Tag Anywhere mod. Compatibility with other Rekongpiled mods has not been extensively tested.
+- **Testing.** We tested single-player Adventure in emulators and on Linux with Rekongpiled. Original N64 hardware, multiplayer and a complete 111% playthrough remain unverified. [Testing notes](docs/testing.md)
 
 ## Behind the hack
 
 **Arthan** directed and playtested the expansion, created Krusha’s Adventure model, supplied the scream recording and title artwork, and selected and refined Krusha’s portrait. The project used **OpenAI Codex** for implementation, debugging and emulator testing, and AI-assisted artwork for the portrait.
 
-**Isotarge and the DK crew** built the Tag Anywhere hack that this expansion grew from. Their character-switching code, Speed Mode and ROM-building tools provided its foundation. [Original Tag Anywhere project and credits](https://github.com/Isotarge/dk64-tag-anywhere)
+**Isotarge and the DK crew** built the Tag Anywhere hack that this expansion grew from. Their character-switching code, Speed Mode and ROM-building tools provided its foundation. [Original Tag Anywhere project and credits](https://github.com/Isotarge/dk64-tag-anywhere) · [Earlier Krusha + Tag Anywhere release (v0.6.1)](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/tag/v0.6.1)
 
 The DK64 decompilation and recompilation projects helped identify native game behavior and engine symbols. Mirror Mode draws on the DK64 Randomizer team’s work. DonkViewer’s geometry research helped bring the Isles into the collectible placement atlas. [DK64 decompilation](https://gitlab.com/dk64_decomp/dk64) · [DK64 Recompiled](https://github.com/Rainchus/Donkey-Kong-64-Recompiled) · [Mirror Mode attribution](THIRD_PARTY.md) · [DonkViewer](https://github.com/theballaam96/DonkViewer)
 
