@@ -52,7 +52,7 @@ Your first victory over K. Rool unlocks a surprise back on DK Isles.
 
 ## Play your way
 
-In the ROM patch, a fresh game starts with **Krusha enabled**, **tag barrels required**, and the original **4:3** view. The title screen’s Options menu lets you change the following independently. [Rekongpiled mod settings](rekongpiled-mod/)
+In the ROM patch, a fresh game starts with **Krusha enabled**, **tag barrels required**, and the original **4:3** view. The title screen’s Options menu lets you change the following independently.
 
 | Option | What it does |
 | --- | --- |
@@ -65,13 +65,19 @@ In the ROM patch, a fresh game starts with **Krusha enabled**, **tag barrels req
 | --- | --- |
 | <img src="docs/screenshots/recruitment-verification/first-barrel.png" width="384" alt="Krusha under the tag barrel spotlight after his rescue"> | <img src="docs/screenshots/options-shadow-off.png" width="384" alt="Options menu with separate Krusha, Widescreen, Tag-Anywhere and Mirror Mode rows"> |
 
+### Or play with DK64 Rekongpiled
+
+Enjoy Krusha Expansion with [DK64 Rekongpiled](https://dk64recomp.com/) and its many quality-of-life improvements, including higher frame rates, faster loading and customizable controls. You can also toggle Tag Anywhere, Speed Mode and Mirror Mode in the [mod settings](rekongpiled-mod/).
+
 ## How to play
 
 ### ROM patch
 
-1. Apply the **Krusha Expansion BPS patch** to a clean, big-endian **Donkey Kong 64 (USA)** ROM (`.z64`) with a BPS patcher such as Floating IPS. The source ROM’s SHA-1 is `CF806FF2603640A748FCA5026DED28802F1F4A50`.
+1. Apply the **[Krusha Expansion BPS patch](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/DK64-Krusha-Expansion.bps)** to a clean, big-endian **Donkey Kong 64 (USA)** ROM (`.z64`) with a BPS patcher such as Floating IPS. The source ROM’s SHA-1 is `CF806FF2603640A748FCA5026DED28802F1F4A50`.
 2. Open the patched ROM in **Mupen64Plus with Glide64mk2**, or **Mupen64Plus-Next with GLideN64** in RetroArch. Use **8 MB Expansion Pak**, **EEPROM 16K** and **CountPerOp = 1**. Keep framebuffer emulation enabled with GLideN64.
 3. Start a fresh Adventure file or continue your v1.1.3 Adventure save. For a 16:9 display, enable Widescreen inside DK64, set the emulator display to 16:9, and leave its separate widescreen hack off.
+
+[Krusha Expansion on ROMhacking.net](https://www.romhacking.net/hacks/9534/)
 
 ### Compatibility and limits
 
@@ -81,7 +87,7 @@ In the ROM patch, a fresh game starts with **Krusha enabled**, **tag barrels req
 
 ### Rekongpiled mod
 
-The **Krusha Expansion mod v1.0.0** runs in **DK64 Rekongpiled v1.0.3** and ships alongside the **v1.2.1 ROM patch**. Open your clean USA ROM in Rekongpiled, install `krusha-expansion.nrm` from the Mods menu, and enable Krusha Expansion. Rekongpiled keeps its own Adventure saves. [DK64 Rekongpiled on GitHub](https://github.com/Rainchus/Donkey-Kong-64-Recompiled) · [Installation, settings and compatibility](rekongpiled-mod/)
+The **Krusha Expansion mod v1.0.0** runs in **DK64 Rekongpiled v1.0.3** and ships alongside the **v1.2.1 ROM patch**. Open your clean USA ROM in Rekongpiled, install [krusha-expansion.nrm](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/krusha-expansion.nrm) from the Mods menu, and enable Krusha Expansion. Rekongpiled keeps its own Adventure saves. [DK64 Rekongpiled on GitHub](https://github.com/Rainchus/Donkey-Kong-64-Recompiled) · [Installation, settings and compatibility](rekongpiled-mod/)
 
 ## Behind the hack
 
