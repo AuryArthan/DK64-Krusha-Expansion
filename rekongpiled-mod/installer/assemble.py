@@ -322,8 +322,9 @@ def materialize(recipe, kit, clean, expanded):
         compiled[start:start+len(payload)] = payload
         resolved[part['name']] = payload
     members = {'mod_binary.bin':compiled,'mod_syms.bin':kit.read('mod_syms.bin'),'mod.json':kit.read('mod.json')}
-    if 'thumb.png' in recipe['members']:
-        members['thumb.png'] = kit.read('thumb.png')
+    for thumbnail in ('thumb.dds', 'thumb.png'):
+        if thumbnail in recipe['members']:
+            members[thumbnail] = kit.read(thumbnail)
     for name,payload in members.items():
         verified(payload,recipe['members'][name],name)
     return members

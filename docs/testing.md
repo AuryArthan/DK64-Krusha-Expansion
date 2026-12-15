@@ -61,7 +61,7 @@ Testing has concentrated on emulated Adventure mode. Physical N64 hardware, the 
 
 A clean public-source build reproduced the release ROM and BPS byte for byte. All 19 gameplay checks and 13 Speed Mode checks passed on that ROM. The pickup flight test covered ammo, DK’s banana, Krusha’s silver singles and bunches, silver coins, and crystals in mirrored widescreen. DK’s banana was also checked in 4:3 with Mirror Mode on and off.
 
-The `krusha-expansion.nrm` staged for download is byte-identical to the file tested in the stock Linux Rekongpiled v1.0.3 player. Its archive members also match the compiler output. [Release fingerprints](releases/v1.2.1.json)
+The original `krusha-expansion.nrm` loaded in the stock Linux Rekongpiled v1.0.3 player and matched the compiler’s archive members. The DDS packaging update preserves the thumbnail pixels, mod binary, symbols, and manifest. The DDS was checked with RT64’s parser and previewed in the Mods menu. [Release fingerprints](releases/v1.2.1.json)
 
 ## v1.2.0 verification
 

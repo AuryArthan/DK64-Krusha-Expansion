@@ -35,4 +35,4 @@ elf_path = "../build/prototype/mod.elf"
 mod_filename = "krusha-expansion"
 func_reference_syms_file = "../upstream/rekongpiled/DK64Syms/dump.toml"
 data_reference_syms_files = ["../upstream/rekongpiled/DK64Syms/data_dump.toml"]
-additional_files = ["../build/prototype/thumb.png"]
+additional_files = ["../build/prototype/thumb.dds"]

@@ -133,7 +133,7 @@ def write_archive(path, entries):
 recipe_file=dest/'krusha.recipe'
 write_archive(recipe_file, [
     ('mod-template', template),
-    *((name,members[name]) for name in ('mod_syms.bin','mod.json','thumb.png')),
+    *((name,members[name]) for name in ('mod_syms.bin','mod.json','thumb.dds')),
     ('recipe.json', json.dumps(recipe,separators=(',',':'))),
 ])
 

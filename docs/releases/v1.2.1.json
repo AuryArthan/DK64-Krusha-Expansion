@@ -12,6 +12,7 @@
     "version": "v1.0.0",
     "runtime_version": "v1.0.3",
     "nrm_filename": "krusha-expansion.nrm",
-    "nrm_sha256": "56274d02eed2ff2c27726649259aaccc48818b594c6a6201709a1434eb19a5c9"
+    "nrm_sha256": "d55562d43d6faa526ddce61e744ab17167f9a9df2c43be4fdcd907ce52e89797",
+    "original_nrm_sha256": "56274d02eed2ff2c27726649259aaccc48818b594c6a6201709a1434eb19a5c9"
   }
 }

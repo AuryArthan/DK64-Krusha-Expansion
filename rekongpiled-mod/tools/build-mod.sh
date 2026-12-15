@@ -72,5 +72,11 @@ tag_flags=(-D_LANGUAGE_C -DMIPS -DF3DEX_GBI -I "$tag_source/dk64_decomp/include/
 "$clang" "${flags[@]}" "${tag_flags[@]}" -DKRUSHA_BUILTIN_TAG -c "$dest/tag_anywhere.c" -o "$dest/tag-anywhere.o"
 "$clang" "${flags[@]}" "${tag_flags[@]}" -c "$tag_source/src/bans.c" -o "$dest/tag-bans.o"
 "$linker" "$dest"/{turnin,scene,colored-keys,progression,quota,boulder,supplies,travel,animals,animal-edges,room,krusha_prison,krusha_prison_visit,keys,pause,title,file-card,speed,tag-anywhere,tag-bans,mirror,mirror-aim,blueprint,silver,game,funky,cage,gb-roster,opacity,native,assets,encounter,save-wait,audio,move,stage,framing,candy}.o -nostdlib -T upstream/tag-anywhere/mod.ld --unresolved-symbols=ignore-all --emit-relocs -e 0 --no-nmagic -o "$dest/mod.elf"
-cp assets/thumbnail.png "$dest/thumb.png"
+"$python" - "$dest/thumb.dds" <<'PY'
+import sys
+from PIL import Image
+
+with Image.open("assets/thumbnail.png") as thumbnail:
+    thumbnail.convert("RGBA").save(sys.argv[1], format="DDS")
+PY
 "$mod_tool" src/mod.toml "$dest"
