@@ -95,6 +95,6 @@ The DK64 decompilation and recompilation projects helped identify native game be
 
 **Want to edit a character?** Extract the playable models from your own ROM, compare Adventure and Multiplayer in an offline animation viewer, and take a rigged model into Blender. The workshop includes an AI editing skill for testing how your changes look in motion. [Model Workshop](tools/model-workshop/README.md)
 
-Donkey Kong 64 and its characters belong to Nintendo and Rare. The download contains the patch only.
+Donkey Kong 64 and its characters belong to Nintendo and Rare. Both the ROM patch and the Rekongpiled mod require your own clean Donkey Kong 64 (USA) ROM.
 
 [License for the expansion contributions](LICENSE.md) · [Third-party notices](THIRD_PARTY.md)
