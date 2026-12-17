@@ -2,9 +2,9 @@
 
 <p align="center"><img src="docs/screenshots/krusha-expansion-logo.webp" width="399" alt="Krusha Expansion"></p>
 
-**Recruit Krusha as the sixth playable character in Donkey Kong 64.** The Kremling from Battle Mode has a cell of his own on DK Isles. Get him out and he’ll take his place in the tag barrel, put Funky’s bazooka to work, and help himself to a share of the bananas.
+**Recruit Krusha as the sixth playable character in Donkey Kong 64.** The Kremlings imprisoned him on DK Isles. Get him out and he’ll take his place in the tag barrel, put Funky’s bazooka to use, and help himself to a share of the bananas. 
 
-The expansion gives Krusha a new, higher-detail character model for Adventure Mode. His adventure adds **24 Golden Bananas** across the seven main worlds and DK Isles.
+Krusha is fully playable in Adventure Mode, with his own colored bananas, coins, blueprints, and Golden Bananas scattered throughout the game. The expansion builds on Krusha's original multiplayer abilities and fills in the gaps by giving him his own musical move, unique interactions with other characters, and a new, higher-detail 3D model to match the rest of the crew. Like the others, Krusha needs to be rescued first. His prison is tethered to the Kremlings’ ship.
 
 **[Download the ROM patch](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/DK64-Krusha-Expansion.bps)** · **[Download the MOD for Rekongpiled](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/krusha-expansion.nrm)** · [Build and modify the hack](CONTRIBUTING.md)
 
@@ -15,7 +15,7 @@ The expansion gives Krusha a new, higher-detail character model for Adventure Mo
 
 ## Five Kongs, five keys
 
-Look for the small prison offshore. The prisoner has a rather questionable story about how he got there. His cage has five colored locks. Each original Kong can find a matching key on DK Isles once that Kong is free. Check **Colored Keys** in the pause menu to see whose key is still out there.
+Look for a small prison offshore. The prisoner has a rather questionable story about how he got there. His cage has five colored locks. Each Kong can find a matching key on DK Isles. Check the **Colored Keys** in the pause menu to see whose key is still out there.
 
 When the fifth lock opens, Krusha takes his place in the tag barrel, and his silver collectibles appear around the islands.
 
@@ -27,15 +27,13 @@ When the fifth lock opens, Krusha takes his place in the tag barrel, and his sil
 
 Funky will sell Krusha a **bazooka**. Its lime-green rounds explode on impact. Ammo crates feed the bazooka, leaving his throwable oranges available for a different kind of trouble.
 
-Candy gives him a free voice lesson. His **Primitive Roar** clears nearby enemies, like other Kongs instruments. Use it on a pad bearing Krusha’s face to summon **Big Klump**.
-
-Big Klump throws three red grenades in a low arc. A grenade or a belly hit costs two watermelon slices, and a punch won’t stop him mid-attack.
+Candy gives him a free voice lesson. His **Primitive Roar** clears nearby enemies, just like the other Kongs' musical abilities. Use it on a pad bearing Krusha’s face to summon the new miniboss **Big Klump**.
 
 | Krusha opens fire in Jungle Japes | Big Klump’s three-grenade volley in Fungi Forest |
 | --- | --- |
 | <img src="docs/screenshots/bazooka-outside-crankys-lab.png" width="384" alt="Krusha fires a lime-green bazooka round outside Cranky’s lab in Jungle Japes."> | <img src="docs/screenshots/forest-three-red-grenades.png" width="384" alt="Three red grenades hang in the air as Krusha faces an armored Klump with a gold spike on his blue helmet."> |
 
-Krusha can lift boulders, ride Bananaports, photograph Banana Fairies with the shared camera, fight for Battle Crowns, and feed his silver bananas to Troff ’n’ Scoff to help open the boss door.
+Krusha can lift boulders, ride Bananaports, photograph Banana Fairies with the shared camera, fight for Battle Crowns, and feed his silver bananas to Troff ’n’ Scoff to help open the boss doors.
 
 <p align="center">
   <img src="docs/screenshots/krusha-model-orbit.gif" width="720" alt="The camera circles both Krusha models as they walk in step with their bazookas."><br>
@@ -44,11 +42,11 @@ Krusha can lift boulders, ride Bananaports, photograph Banana Fairies with the s
 
 ## Follow the silver bananas
 
-Krusha has **350 silver bananas** to find, 50 in each of the seven main worlds. Follow the singles through tunnels and along trails, look up for bunches, and keep the bazooka handy for balloons. There are **63 silver coins**, that give him his own money to spend.
+Krusha has **350 silver bananas** to find, 50 in each of the seven main worlds. Follow the singles through tunnels and along trails, look up for bunches, and keep the bazooka handy for balloons. There are also **63 silver coins** that give him his own money to spend.
 
-Each main world **and DK Isles** holds three Golden Bananas for him. A silver-haired Kasplat, Big Klump, and a caged Golden Banana. The pause menu tracks Krusha’s haul alongside the other five. Krusha’s collectibles bring full completion to **111%**.
+There are **24 Golden Bananas** added for Krusha, each main world holds three: a silver-haired Kasplat, Big Klump, and a caged Golden Banana. The pause menu tracks Krusha’s progress alongside the other five. Krusha’s collectibles bring the full completion to **111%**.
 
-Your first victory over K. Rool unlocks a surprise back on DK Isles.
+Also as a bonus, defeating K. Rool unlocks a surprise back on DK Isles.
 
 ## Play your way
 
