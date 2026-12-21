@@ -87,6 +87,8 @@ The **Krusha Expansion mod v1.0.0** ships alongside the **v1.2.1 ROM patch**. If
 
 [Rekongpiled mod settings and compatibility](rekongpiled-mod/)
 
+[![Recompendium](https://recompendium.com/insignias/mod/dk64-krusha-expansion.svg)](https://recompendium.com/en/mod/dk64-krusha-expansion/)
+
 ## Compatibility and limitations
 
 - **ROM patch saves.** In-game Adventure saves are compatible across all v1.x releases to date. Back up your save before upgrading. Emulator save states require the exact ROM build that created them.
