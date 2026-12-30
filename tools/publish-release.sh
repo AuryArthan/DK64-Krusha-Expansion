@@ -3,20 +3,32 @@
 set -euo pipefail
 tag=${1:?supply the release tag}
 asset=DK64-Krusha-Expansion.bps
-patch="release-assets/$tag/$asset"
+rom_version=$tag
 repo=AuryArthan/DK64-Krusha-Expansion
 case "$tag" in
   v1.0.0) [[ $(git rev-parse "$tag^{commit}") == 2199402915fbbe0463c58a87b7054a2c84f408db ]] ;;
   v1.0.1|v1.0.2|v1.1.0|v1.1.1|v1.1.2|v1.1.3|v1.2.0|v1.2.1) [[ $(git rev-parse "$tag^{commit}") == $(git rev-parse HEAD) ]] ;;
+  rekongpiled-v1.0.1)
+    [[ $(git rev-parse "$tag^{commit}") == $(git rev-parse HEAD) ]]
+    rom_version=v1.2.1
+    ;;
   *) exit 2 ;;
 esac
 manifest=$(git show "$tag:docs/releases/$tag.json")
+patch="release-assets/$rom_version/$asset"
+if [[ "$tag" == rekongpiled-* ]]; then
+  # The ROM does not change for a mod-only update. Reuse its original file.
+  [[ $(jq -er .release_tag <<< "$manifest") == "$tag" ]]
+  [[ $(jq -er .version <<< "$manifest") == "$rom_version" ]]
+  [[ $(git rev-parse "$rom_version:$patch") == $(git rev-parse "$tag:$patch") ]]
+fi
 [[ $(jq -r .bps_filename <<< "$manifest") == "$asset" ]]
 digest=$(jq -er .bps_sha256 <<< "$manifest")
 printf '%s  %s\n' "$digest" "$patch" | sha256sum -c -
 
+mod_asset=
 title="Krusha Expansion $tag"
-if [[ "$tag" == v1.2.1 ]]; then
+if [[ "$rom_version" == v1.2.1 ]]; then
   mod_version=$(jq -er .rekongpiled.version <<< "$manifest")
   [[ "$mod_version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
   mod_asset=krusha-expansion.nrm
@@ -24,7 +36,12 @@ if [[ "$tag" == v1.2.1 ]]; then
   mod_file="release-assets/$tag/$mod_asset"
   mod_digest=$(jq -er .rekongpiled.nrm_sha256 <<< "$manifest")
   printf '%s  %s\n' "$mod_digest" "$mod_file" | sha256sum -c -
-  title="Krusha Expansion · ROM patch $tag + Rekongpiled mod $mod_version"
+  if [[ "$tag" == rekongpiled-* ]]; then
+    [[ "$tag" == "rekongpiled-$mod_version" ]]
+    [[ $(unzip -p "$mod_file" mod.json | jq -er .version) == "${mod_version#v}" ]]
+    unzip -p "$mod_file" thumb.dds >/dev/null
+  fi
+  title="Krusha Expansion · ROM patch $rom_version + Rekongpiled mod $mod_version"
 fi
 
 # Read the approved notes from the tag. GitHub release pages need absolute links.
@@ -82,7 +99,7 @@ if [[ "$actual" != "sha256:$digest" ]]; then
   [[ $(asset_field "$asset" digest) == "sha256:$digest" ]]
 fi
 
-if [[ "$tag" == v1.2.1 ]]; then
+if [[ -n "$mod_asset" ]]; then
   actual_mod=$(asset_field "$mod_asset" digest)
   if [[ "$actual_mod" != "sha256:$mod_digest" ]]; then
     if [[ "$draft" != true ]]; then

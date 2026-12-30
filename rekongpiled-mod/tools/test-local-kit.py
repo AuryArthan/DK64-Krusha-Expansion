@@ -1,6 +1,7 @@
 """Install the portable zip with an isolated Python interpreter and no checkout on its import path."""
 import argparse
 import hashlib
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -13,8 +14,10 @@ parser.add_argument('--rom', type=Path, default=root/'build/inputs/baserom.us.z6
 parser.add_argument('--patch', type=Path, default=root/'build/inputs/source.bps')
 args = parser.parse_args()
 rom, patch = args.rom.resolve(), args.patch.resolve()
-kit = root/'build/local-kit/krusha-expansion-rekongpiled-v1.0.0.zip'
 reference = root/'build/prototype/krusha-expansion.nrm'
+with zipfile.ZipFile(reference) as archive:
+    version = json.loads(archive.read('mod.json'))['version']
+kit = root/f'build/local-kit/krusha-expansion-rekongpiled-v{version}.zip'
 
 with tempfile.TemporaryDirectory(prefix='dk64 local install ') as temp:
     directory = Path(temp)

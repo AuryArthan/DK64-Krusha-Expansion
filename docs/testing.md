@@ -57,6 +57,12 @@ Two past bugs make good regression targets. A state that moved Chunky directly f
 
 Testing has concentrated on emulated Adventure mode. Physical N64 hardware, the full multiplayer mode and a complete start-to-111% playthrough remain unverified.
 
+## Rekongpiled mod v1.0.1 verification
+
+The stock Linux player v1.0.3 loaded the release NRM on its own and with Ballaam’s Asset Expansion v1.0.0. The standalone Mirror Mode test fired three bazooka rounds, used Primitive Roar three times, switched characters four times and opened the pause menu nine times. Both load orders reached DK Isles, switched to Krusha, completed Primitive Roar and reopened the pause menu. A separate standalone test loaded a copy of a v1.0.0 Adventure save with Speed Mode off. All three slots retained their Krusha progress and blueprint flags.
+
+The ROM patch matches v1.2.1 byte for byte. All 19 gameplay checks and 13 Speed Mode checks passed again on the patched ROM. [Release fingerprints](releases/rekongpiled-v1.0.1.json)
+
 ## v1.2.1 verification
 
 A clean public-source build reproduced the release ROM and BPS byte for byte. All 19 gameplay checks and 13 Speed Mode checks passed on that ROM. The pickup flight test covered ammo, DK’s banana, Krusha’s silver singles and bunches, silver coins, and crystals in mirrored widescreen. DK’s banana was also checked in 4:3 with Mirror Mode on and off.

@@ -1,6 +1,6 @@
 [manifest]
 id = "krusha_prototype"
-version = "1.0.0"
+version = "1.0.1"
 display_name = "Krusha Expansion"
 description = "Includes Krusha as a fully playable sixth character, with his own skills, recruitment and collectibles."
 short_description = "Play as Krusha, the sixth character."

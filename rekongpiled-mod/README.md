@@ -3,7 +3,7 @@
 Recruit Krusha on DK Isles and play his Adventure campaign in the stock **DK64 Rekongpiled 1.0.3** player. This mod includes Krusha’s higher-detail model, moves, five-key recruitment quest, silver collectibles and 24 Golden Bananas.
 
 1. Open a clean USA DK64 ROM in DK64 Rekongpiled. [Get DK64 Rekongpiled v1.0.3](https://github.com/Rainchus/Donkey-Kong-64-Recompiled/releases/tag/v1.0.3)
-2. Download `krusha-expansion.nrm`. [Download the mod](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/krusha-expansion.nrm)
+2. Download `krusha-expansion.nrm`. [Download the mod](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/latest/download/krusha-expansion.nrm)
 3. Choose **Mods → Manage Mods → Install Mods**, select the `.nrm`, then enable **Krusha Expansion**.
 
 Configure the three optional settings in the mod card before starting a game.
@@ -17,6 +17,8 @@ Configure the three optional settings in the mod card before starting a game.
 All three settings default to **Off**. Leave Speed Mode off to play the recruitment quest. For widescreen, set **Settings → Graphics → Aspect Ratio** to **Expand**. Camera behavior follows Rekongpiled’s settings. The standalone Tag Anywhere mod takes over the D-pad if both mods are active. For six-way tagging, use the expansion’s switch and disable the standalone mod.
 
 The mod has its own Adventure save and settings. Emulator save states and the patched ROM’s Adventure save are separate. The original five retain their boss assignments and character-specific puzzles.
+
+Krusha Expansion v1.0.1 works with Ballaam’s Asset Expansion v1.0.0 in either load order. Asset Expansion is optional.
 
 Testing focused on Adventure on the official Linux 1.0.3 player. Recruitment, pickups, rewards, and save and reload behavior were exercised. Tests covered individual K. Rool rounds and the postgame rewards separately. A continuous clean-file run through the ending and compatibility with other gameplay mods have limited coverage. The separate right-stick camera follows the host’s inversion setting.
 

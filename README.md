@@ -6,7 +6,7 @@
 
 Krusha is fully playable in Adventure Mode, with his own colored bananas, coins, blueprints, and Golden Bananas scattered throughout the game. The expansion builds on Krusha's original multiplayer abilities and fills in the gaps by giving him his own musical move, unique interactions with other characters, and a new, higher-detail 3D model to match the rest of the crew. Like the others, Krusha needs to be rescued first. His prison is tethered to the Kremlings’ ship.
 
-**[Download the ROM patch](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/DK64-Krusha-Expansion.bps)** · **[Download the MOD for Rekongpiled](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/krusha-expansion.nrm)** · [Build and modify the hack](CONTRIBUTING.md)
+**[Download the ROM patch](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/latest/download/DK64-Krusha-Expansion.bps)** · **[Download the MOD for Rekongpiled](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/latest/download/krusha-expansion.nrm)** · [Build and modify the hack](CONTRIBUTING.md)
 
 <p align="center">
   <a href="https://youtu.be/voPL2KKmz4I"><img src="docs/screenshots/gameplay-highlights.png" width="480" alt="Watch Krusha Expansion gameplay highlights on YouTube"></a><br>
@@ -71,7 +71,7 @@ Enjoy Krusha Expansion with [DK64 Rekongpiled](https://dk64recomp.com/) and its 
 
 ### ROM patch
 
-1. Apply the **[Krusha Expansion BPS patch](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/DK64-Krusha-Expansion.bps)** to a clean, big-endian **Donkey Kong 64 (USA)** ROM (`.z64`) with a BPS patcher such as Floating IPS. The source ROM’s SHA-1 is `CF806FF2603640A748FCA5026DED28802F1F4A50`.
+1. Apply the **[Krusha Expansion BPS patch](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/latest/download/DK64-Krusha-Expansion.bps)** to a clean, big-endian **Donkey Kong 64 (USA)** ROM (`.z64`) with a BPS patcher such as Floating IPS. The source ROM’s SHA-1 is `CF806FF2603640A748FCA5026DED28802F1F4A50`.
 2. Open the patched ROM in **Mupen64Plus with Glide64mk2**, or **Mupen64Plus-Next with GLideN64** in RetroArch. Use **8 MB Expansion Pak**, **EEPROM 16K** and **CountPerOp = 1**. Keep framebuffer emulation enabled with GLideN64.
 3. For a 16:9 display, enable Widescreen inside DK64, set the emulator display to 16:9, and leave its separate widescreen hack off.
 
@@ -79,10 +79,10 @@ Enjoy Krusha Expansion with [DK64 Rekongpiled](https://dk64recomp.com/) and its 
 
 ### Rekongpiled mod
 
-The **Krusha Expansion mod v1.0.0** ships alongside the **v1.2.1 ROM patch**. If you’re playing with Rekongpiled, skip the BPS patch.
+The Krusha Expansion mod brings the same expansion to DK64 Rekongpiled. If you’re playing with Rekongpiled, skip the BPS patch.
 
 1. Open a clean, unpatched **Donkey Kong 64 (USA)** ROM in [DK64 Rekongpiled v1.0.3](https://github.com/Rainchus/Donkey-Kong-64-Recompiled/releases/tag/v1.0.3).
-2. Download [krusha-expansion.nrm](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/download/v1.2.1/krusha-expansion.nrm) and choose **Mods → Manage Mods → Install Mods**.
+2. Download [krusha-expansion.nrm](https://github.com/AuryArthan/DK64-Krusha-Expansion/releases/latest/download/krusha-expansion.nrm) and choose **Mods → Manage Mods → Install Mods**.
 3. Select the downloaded file and enable **Krusha Expansion**.
 
 [Rekongpiled mod settings and compatibility](rekongpiled-mod/)
