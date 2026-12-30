@@ -386,6 +386,7 @@ edits={
 0x806f6d94:'jal silver_flight_arrival',0x806f53ac:'jal silver_flight_arrival',
 0x80636fa4:"jal streamed_model_texture",
 0x806758a4:"jal klump_contact_lookup",
+0x806796b0:"jal krusha_actor_contact",
 0x80694014:"jal klump_grenade_color",0x8069403c:"jal klump_grenade_sprite",
 0x806193ec:"jal klump_grenade_color",0x806194b8:"jal klump_grenade_sprite",
 0x80027c78:'jal shop_title',0x80694a7c:'jal round_sprite',0x80694ba8:'jal round_trail',
@@ -437,11 +438,17 @@ snide_board_edits={
     0x800256a0:(0x28610096,'slti $1,$3,180'),
     0x800259e8:(0x24041400,'addiu $4,$0,0x1800'),
 }
+# Preserve the collision scan, including both switches. Only the call to
+# the common actor handler changes. Verify the call and its delay slot.
+assert struct.unpack_from('>2I',data,s['rom']+0x806796b0-s['vram'])==(0x0c19d604,0x02402825)
+
 # Some native functions dispatch through tables of absolute ROM
 # addresses. Relocate the tables together with their bodies so the live
 # recompiler can resolve every case inside the mod's code section.
 relocated_tables=[]
 for jump,table,count,reg,entry,label in (
+    (0x806796a8,0x807592a4,32,25,0x806794ec,'native_contact_scan'),
+    (0x8067971c,0x80759324,7,11,0x806794ec,'native_contact_scan'),
     (0x806f7700,0x8075d958,5,14,0x806f73a0,'adventure_drop_scan'),
     (0x806f5b14,0x8075d938,6,13,0x806f5a48,'native_ammo_crate'),
     (0x8067ee00,0x80759568,22,24,0x8067e784,'native_contact_animals'),
@@ -492,7 +499,8 @@ with (out/'native.S').open('w') as f:
                                (0x806833dc,'entry_five',False),(0x806836d0,'control_five',False),
                                (0x80682ab4,'layout_five',False),(0x80682e38,'spawn_five',False),(0x80680774,'native_eligible',False),(0x8060b7f0,'native_size',False),(0x80612e90,'native_load_model',False),
                                (0x80614a64,'stock_bones',False),(0x806f8278,'stock_gb_count',False),(0x806fa1a4,'stock_gb_group',False),(0x806fb418,'native_gate_total',False),(0x806e9874,'native_camera_six',True),(0x80614ebc,'stock_animation',False),(0x8060d7a8,'stock_refill',False),(0x8066aee4,'stock_inflate_asset',False),(0x805ff4d8,'stock_first_map',False),(0x806efb4c,'stock_gb_victory',False),(0x806efb4c,'fast_gb_victory',False),(0x80025fb4,'stock_offer',False),(0x80025e04,'stock_purchase',False),
-                               (0x806f69a8,'stock_flight_update',True),(0x806f5378,'stock_flush_flights',True),(0x80636efc,'stock_model_textures',True),(0x8069084c,'stock_throw',False),(0x80675810,'stock_collide',True),(0x806f6644,'stock_prop_allowed',False),(0x806f70a8,'stock_pickup_event',False),(0x806b1dd4,'stock_kasplat',False),(0x80731a04,'stock_blueprint_range',False),(0x80731aa8,'stock_flag_count',False),
+                               (0x806f69a8,'stock_flight_update',True),(0x806f5378,'stock_flush_flights',True),(0x80636efc,'stock_model_textures',True),(0x8069084c,'stock_throw',False),(0x80675810,'stock_collide',True),
+                               (0x806794ec,'native_contact_scan',True),(0x806f6644,'stock_prop_allowed',False),(0x806f70a8,'stock_pickup_event',False),(0x806b1dd4,'stock_kasplat',False),(0x80731a04,'stock_blueprint_range',False),(0x80731aa8,'stock_flag_count',False),
                                (0x80675dd0,'stock_damage',False),(0x806a5c60,'stock_drop',False),
                                (0x80693ec0,'stock_grenade',True),(0x806192a4,'stock_snack',True),
                                (0x806c9974,'stock_player_damage',False),(0x806651fc,'stock_walk',False),

@@ -452,8 +452,17 @@ RECOMP_CALLBACK("*",dk64recomp_every_frame) void encounter_tick(void) {
     }
 }
 
+/* Redirect just the actor contact call in DK64's collision scan. Asset
+ * Expansion can then own 80675810 and dispatch its extended actor types.
+ * Hooking 80675810 directly can crash Rekongpiled 1.0.3 during hook
+ * regeneration when Asset Expansion is absent. */
+extern void native_contact_scan(void*),func_global_asm_80675810(void*,void*);
+RECOMP_PATCH void func_global_asm_806794EC(void *actor){
+    native_contact_scan(actor);
+}
+
 static void *collision_target;
-RECOMP_PATCH void func_global_asm_80675810(void *target,void *collision){
+void krusha_actor_contact(void *target,void *collision){
     extern int silver_balloon_slot(u8*);
     static const u32 silver_rules[]={0x00ab0000,0x8074bf24,0,0};
     if(silver_balloon_slot(target)>=0){
@@ -476,6 +485,12 @@ RECOMP_PATCH void func_global_asm_80675810(void *target,void *collision){
             return;
         }
         if(type==91 || (type>=111 && type<=114))return;
+    }
+    /* Only Big Klump needs the custom melee lookup below. All other
+     * contacts, including extended actors, use the active handler. */
+    if (*(u32*)((u8*)target+0x58)!=187 || !rare_klump(target)) {
+        func_global_asm_80675810(target,collision);
+        return;
     }
     void *saved=collision_target;
     collision_target=target;stock_collide(target,collision);collision_target=saved;
