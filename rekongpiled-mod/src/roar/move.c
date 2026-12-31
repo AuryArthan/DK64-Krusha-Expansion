@@ -12,6 +12,7 @@ extern void func_global_asm_806F0C18(void*);
 extern void changeCollectableCount(s32, u8, s16);
 extern void func_global_asm_806F8BC4(s32, u8, s32);
 extern void play_roar_audio(void);
+extern void m4EncounterShout(void);
 extern void krushaRoarStageBegin(void*);
 extern void krushaRoarStageTick(u32);
 extern void krushaRoarStageEnd(void);
@@ -104,8 +105,7 @@ u8 krushaRoarStart(void) {
     gPlayerPointer->control_state = 0x67;
     gPlayerPointer->control_state_progress = 0;
     krushaRoarStageBegin(gPlayerPointer);
-    extern void m4EncounterShout(void);
-    m4EncounterShout();
+    if (on_pad) m4EncounterShout();
     play_roar_audio(); // Only the supplied recording, at original pitch.
     recomp_printf("ROAR performed map=%d energy=%d\n",current_map,D_global_asm_807FC950[5].instrument_energy);
     return 1;

@@ -158,9 +158,6 @@ s32 m4EncounterPlayerDamage(u8 player,s8 amount) {
 void m4EncounterShout(void) {
     if (!m5Area(CurrentMap) || !krushaRecruitmentPlayable() || Character!=5 ||
         !(MovesBase[5].instrument_bitfield&1) || !Player || won() || pending || dropped) return;
-    const M5Area* area=m5Area(CurrentMap);
-    f32 dx=Player->xPos-area->pad[0],dz=Player->zPos-area->pad[2],dy=Player->yPos-area->pad[1];
-    if (dx*dx+dz*dz>70*70 || dy < -20 || dy>35) return;
     s32 existing=m4EncounterFindPickup(-1);
     if (existing>=0) {m4EncounterPickupID=existing;dropped=1;return;}
 

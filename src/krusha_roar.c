@@ -13,6 +13,7 @@ extern void krushaHolsterModel(void*);
 extern void krushaChangeCollectable(s32, u8, s16);
 extern void krushaShowHUD(s32, u8, s32);
 extern void krushaPlayScream(void);
+extern void m4EncounterShout(void);
 extern void krushaRoarStageBegin(void*);
 extern void krushaRoarStageTick(u32);
 extern void krushaRoarStageEnd(void);
@@ -65,8 +66,8 @@ static s32 isKrusha(void) {
     return krushaEnabled() && DetectAdventure() && Character == 5 && Player;
 }
 
-/* Match vanilla instrument contact. The Klump summon radius extends beyond
- * the pad, and its spawner can already be active while we stand on it. */
+/* As with vanilla instruments, match the pad underfoot at input time.
+ * This one result decides both the energy cost and the summon. */
 static int onKrushaPad(void) {
     if (Player->touching_object != 1) return 0;
     const M5Area* area = m5Area(CurrentMap);
@@ -112,8 +113,7 @@ u8 krushaRoarStart(void) {
     Player->control_state_progress = 0;
     krushaRoarStageBegin(Player);
     krushaPlayScream(); // Only the supplied recording, at original pitch.
-    extern void m4EncounterShout(void);
-    m4EncounterShout();
+    if (on_pad) m4EncounterShout();
     return 1;
 }
 

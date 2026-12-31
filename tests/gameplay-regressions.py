@@ -216,8 +216,16 @@ def respawn():
     transition(ISLES)
     x, y, z = area(ISLES)['pad']
     pad = [x, y + 3, z]
-    d.cmd(position=[x - 110, y + 5, z])
+    # This spot used to summon Big Klump despite being off the pad.
+    trace = symbols['m4encountertrace']
+    spawned, queued = trace, trace + 10 * 4
+    before_spawn, before_queue = d.mem(spawned), d.mem(queued)
+    d.cmd(position=[x + 60, y + 3, z])
     d.wait_frames(25)
+    st = d.status()['player']
+    d.check('standing on sand inside the former summon radius',
+            abs(st['x'] - x - 60) < 1 and abs(st['z'] - z) < 1
+            and d.mem(d.mem(symbols['player']) + 0x110, 'u8') == 0, st)
     set_roar_energy(10)
     input_combo('i')
     d.check('off-pad roar spends one charge immediately',
@@ -226,8 +234,8 @@ def respawn():
     counts = roar_counts()
     d.check('off-pad roar settles at nine charges in inventory and on the HUD',
             counts == (9, 9), counts)
-    # Inside the encounter radius, but off the physical pad.
-    d.cmd(position=[x + 60, y + 3, z])
+    d.check('paid roar beside the pad neither queues nor spawns Big Klump',
+            d.mem(queued) == before_queue and d.mem(spawned) == before_spawn)
     set_roar_energy(0)
     d.wait_frames(25)
     input_combo('i')
@@ -242,6 +250,9 @@ def respawn():
     d.check('Isles pad roar preserves all eight charges',
             d.status()['player']['state'] == ROARING and roar_counts() == (8, 8))
     d.wait_player_ready(45)
+    d.wait_frames(5)
+    d.check('the pad queues and spawns exactly one Big Klump',
+            d.mem(queued) == before_queue + 1 and d.mem(spawned) == before_spawn + 1)
     health = symbols['collectablebase'] + 0xb
     write_fixture(health, 1, 'u8')
     saw_zero = False

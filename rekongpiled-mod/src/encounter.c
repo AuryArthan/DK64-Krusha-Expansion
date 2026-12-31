@@ -3,9 +3,6 @@
 #include "roar/game.h"
 #include "campaign-worlds.h"
 #define AREA campaign_area(current_map)
-#define PAD_X campaign_worlds[AREA].pad[0]
-#define PAD_Y campaign_worlds[AREA].pad[1]
-#define PAD_Z campaign_worlds[AREA].pad[2]
 extern void stock_damage(void*,void*),stock_grenade(void),stock_snack(void*);
 extern s32 stock_player_damage(u8,s8);
 extern void stock_walk(actorData*),stock_drop(void*),stock_collide(void*,void*);
@@ -158,8 +155,8 @@ RECOMP_PATCH s32 func_global_asm_806C9974(u8 player,s8 amount) {
     return stock_player_damage(player,amount);
 }
 
-/* Match vanilla instrument contact independently of Klump's wider summon
- * radius and whether an encounter is already active. */
+/* As with vanilla instruments, match the pad underfoot at input time.
+ * This one result decides both the energy cost and the summon. */
 int on_krusha_pad(void) {
     extern s16 D_global_asm_807F6240[];
     if (gPlayerPointer->touching_object != 1) return 0;
@@ -172,9 +169,6 @@ int on_krusha_pad(void) {
 void m4EncounterShout(void) {
     if (AREA<0 || !adventure() || current_character_index[0]!=5 ||
         !(D_global_asm_807FC950[5].instrument_bitfield&1) || !gPlayerPointer || won() || pending || dropped) return;
-
-    f32 dx=gPlayerPointer->xPos-PAD_X,dz=gPlayerPointer->zPos-PAD_Z,dy=gPlayerPointer->yPos-PAD_Y;
-    if (dx*dx+dz*dz>70*70 || dy < -20 || dy>35) return;
     s32 existing=encounter_drop_index();
     if (existing>=0) {dropped=1;return;}
 
