@@ -74,10 +74,23 @@ RECOMP_PATCH int func_global_asm_80614A64(u8 *actor){
     for(int row=0;row<3;row++)for(int col=0;col<3;col++)matrix[4*row+col]=saved[3*row+col];
     return result;
 }
-extern void *native_load_model(void *actor,int model,u8 flags);
-RECOMP_PATCH void *func_global_asm_80612E90(void *actor,int model,u8 flags){
-    if ((model==219 || model==193 || model==239 || (current_map==216 && (unsigned)(model-240)<=10)) && adventure()) flags|=0x40;
-    return native_load_model(actor,model,flags);
+// Keep the shared model loader available to graphics mods. Route only
+// the initial model request through our cache variant selection.
+extern int native_actor_setup(void *actor, u16 model);
+extern void *func_global_asm_80612E90(void *actor, int model, u8 flags);
+RECOMP_PATCH int func_global_asm_806134B4(void *actor, u16 model) {
+    return native_actor_setup(actor, model);
+}
+
+void *krusha_load_actor_model(void *actor, int model, u8 flags) {
+    // The spawner reloads tag barrels directly with variant zero. Reserve
+    // that variant for Adventure barrels and keep stock barrels separate.
+    if (model==193) {
+        if (!adventure()) flags|=0x40;
+    } else if ((model==219 || model==239 || (current_map==216 && (unsigned)(model-240)<=10)) && adventure()) {
+        flags|=0x40;
+    }
+    return func_global_asm_80612E90(actor, model, flags);
 }
 extern int mirror_enabled(void),mirror_scene(void);
 static int mirror_texture_token(unsigned id) {
