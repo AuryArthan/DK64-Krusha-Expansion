@@ -142,13 +142,6 @@ int snide_board_tile(int base,int world,int kong){
 
 typedef struct {short position[3];u16 flag;short uv[2];u8 rgba[4];} BoardVertex;
 
-static void fit_board_vertex(BoardVertex *vertex,int y){
-    // The host's HUD projection fills the viewport. Fit the full six-row
-    // panel and indicator within it while preserving their texture UVs.
-    vertex->position[0]=640+(vertex->position[0]-640)*5/8;
-    vertex->position[1]=480+(y-480)*5/8;
-}
-
 RECOMP_PATCH void func_menu_80024EF0(void){
     if(current_map!=15 || !adventure() || current_file>=3){stock_snide_board();return;}
     int first=!(AT(u32,gCurrentActorPointer,0x60)&0x10);
@@ -167,14 +160,14 @@ RECOMP_PATCH void func_menu_80024EF0(void){
         tile->rgba[0]=D_menu_80033258?0:224;
         tile->rgba[1]=tile->rgba[2]=D_menu_80033258?255:224;
     }
+    // Keep native tile size. Shift up half a row in quarter-pixel units
+    // and extend the frame equally above and below the original center.
     for(int i=0;i<(STOCK_ROWS+1)*ROW_VERTICES;i++)
-        fit_board_vertex(&tiles[i],tiles[i].position[1]-15*4);
+        tiles[i].position[1]-=15*4;
     BoardVertex *frame=(BoardVertex*)D_menu_800330D4;
-    for(int i=0;i<20;i++){
-        int y=frame[i].position[1];
-        if(i<16)y+=y<480?-60:60;
-        fit_board_vertex(&frame[i],y);
-    }
+    // The last four vertices are the completion tick, already centered.
+    for(int i=0;i<16;i++)
+        frame[i].position[1]+=frame[i].position[1]<480 ? -15*4 : 15*4;
 }
 // Permit the native display pickup only once Snide has actually started
 // handing over this visit's reward. The prop exists near the doorway earlier.
