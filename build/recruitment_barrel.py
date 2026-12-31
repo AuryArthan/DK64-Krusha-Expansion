@@ -12,7 +12,9 @@ EXTERIOR = 173
 EXTERIOR_MIRROR = 174
 
 
-def prepare():
+def prepare(rom_path):
+    from barrel_assets import read_file
+    from krusha_barrel_motion import header
     root = Path(__file__).resolve().parents[1]
     (root / 'include/recruitment_barrel.generated.h').write_text(
         '/* Generated private R07 locked-barrel identities. */\n'
@@ -22,7 +24,8 @@ def prepare():
         f'#define RECRUITMENT_BARREL_MODEL_TOKEN {MODEL_TOKEN}\n'
         f'#define RECRUITMENT_BARREL_TEXTURE_TOKEN {TEXTURE_TOKEN}\n'
         f'#define RECRUITMENT_BARREL_EXTERIOR {EXTERIOR}\n'
-        f'#define RECRUITMENT_BARREL_EXTERIOR_MIRROR {EXTERIOR_MIRROR}\n')
+        f'#define RECRUITMENT_BARREL_EXTERIOR_MIRROR {EXTERIOR_MIRROR}\n'
+        + header(read_file(Path(rom_path).read_bytes(), 13, 0)))
 
 
 def exterior_payloads(rom):

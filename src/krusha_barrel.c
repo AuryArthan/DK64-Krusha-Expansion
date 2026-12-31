@@ -315,15 +315,18 @@ s32 krushaBarrelFlag(s32 type, s32 index) {
 void krushaBarrelAnimation(void* model, void* data, s32 action) {
     if (krushaEnabled() && DetectAdventure() &&
         *(u32*)((u8*)model + 0x58) == 316 && *(u16*)data == 7) {
-        if (action == 0x8B) {
-            // Native multiplayer victory: Krusha's own clip 693. The original
-            // barrel entry 1DD uses Chunky's clip 2EB and Chunky's voice cues.
-            krushaPlayActorAnimation(model, 0x43A);
+        if (action == 0x8A) {
+            krushaPlayActorAnimation(model, 0x1DC);
             return;
         }
-        if (action == 0x8A || action == 0x8C) {
-            // His own waiting pose also replaces Chunky's deselection clip.
-            krushaPlayActorAnimation(model, 0x1DC);
+        if (action == 0x8B || action == 0x8C) {
+            // Initialize the native interpreter, then redirect only this preview.
+            const u8* script = action == 0x8B ? krushaBarrelSelect : krushaBarrelLeave;
+            krushaPlayActorAnimation(model, action == 0x8B ? 0x43A : 0x434);
+            u8* animation = *(u8**)((u8*)model + 4);
+            *(const u8**)(animation + 0x68) = script;
+            *(const u8**)(animation + 0x6C) = script;
+            *(const u8**)0x807F5AF0 = script;
             return;
         }
     }

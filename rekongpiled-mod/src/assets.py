@@ -106,6 +106,11 @@ for channel in record['encoded_channels']:
     assets['voice_'+channel['name']]=sample
 
 assets['victory']=make_script(stock)
+# Share the barrel scripts with the current ROM checkout. Keep the pinned
+# v1.2.0 imports above for assets reconstructed from the published patch.
+sys.path.append(str(root.parent/'build'))
+from krusha_barrel_motion import header as barrel_motion_header
+(out/'barrel-motion.h').write_text(barrel_motion_header(file(stock,13,0)))
 world=campaign['worlds'][0]
 assert (world['map'],world['gate_id'],world['reward_id'])==(7,498,503)
 def records(data):

@@ -1,5 +1,6 @@
 #include "modding.h"
 #include "spot.h"
+#include "barrel-motion.h"
 typedef unsigned char u8;
 typedef signed char s8;
 typedef unsigned short u16;
@@ -315,9 +316,20 @@ RECOMP_PATCH void func_global_asm_806833DC(Barrel *b){
     if (adventure()) entry_six(b); else entry_five(b);
 }
 RECOMP_PATCH void func_global_asm_80682DF4(u8 *actor,u16 *data,int action){
-    if (adventure() && *data==7 && (action==0x8a||action==0x8b||action==0x8c))
-        playActorAnimation(actor,action==0x8b?0x43a:0x1dc);
-    else playActorAnimation(actor,D_global_asm_807FBB54[action*7+*data-2]);
+    if (adventure() && FIELD(int,actor,0x58)==316 && *data==7) {
+        if (action==0x8a) {playActorAnimation(actor,0x1dc);return;}
+        if (action==0x8b || action==0x8c) {
+            // Same per-actor script override as the private GB victory.
+            extern u8 *D_global_asm_807F5AF0;
+            const u8 *script=action==0x8b?krushaBarrelSelect:krushaBarrelLeave;
+            playActorAnimation(actor,action==0x8b?0x43a:0x434);
+            u8 *animation=FIELD(u8*,actor,4);
+            FIELD(const u8*,animation,0x68)=FIELD(const u8*,animation,0x6c)=script;
+            D_global_asm_807F5AF0=(u8*)script;
+            return;
+        }
+    }
+    playActorAnimation(actor,D_global_asm_807FBB54[action*7+*data-2]);
 }
 RECOMP_PATCH void func_global_asm_80682AB4(Barrel *b){
     if (!sixth || owner!=b || !adventure()){layout_five(b);return;}
