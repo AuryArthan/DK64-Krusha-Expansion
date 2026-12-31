@@ -191,25 +191,56 @@ def write_fixture(address, value, kind):
     d.cmd(write=[dict(address=address, value=value, type=kind)])
 
 
+def roar_item():
+    # The instrument HUDDisplay stores a pointer to live energy and its own rolling count.
+    item = d.mem(symbols['hud']) + 7 * 0x30
+    if d.mem(item) != moves + 8:
+        raise RuntimeError('Instrument HUD is not tracking Krusha')
+    return item
+
+
+def roar_counts():
+    return d.mem(moves + 8, 'u16'), d.mem(roar_item() + 4, 'u16')
+
+
+def set_roar_energy(value):
+    item = roar_item()
+    if d.mem(item + 0x20):
+        raise RuntimeError('Cannot stage energy while the instrument counter is active')
+    d.cmd(write=[dict(address=a, value=value, type='u16') for a in (moves + 8, item + 4)])
+    if roar_counts() != (value, value):
+        raise RuntimeError('Staged energy and HUD count disagree')
+
+
 def respawn():
     transition(ISLES)
     x, y, z = area(ISLES)['pad']
     pad = [x, y + 3, z]
+    d.cmd(position=[x - 110, y + 5, z])
+    d.wait_frames(25)
+    set_roar_energy(10)
+    input_combo('i')
+    d.check('off-pad roar spends one charge immediately',
+            d.status()['player']['state'] == ROARING and d.mem(moves + 8, 'u16') == 9)
+    d.wait_player_ready(45)
+    counts = roar_counts()
+    d.check('off-pad roar settles at nine charges in inventory and on the HUD',
+            counts == (9, 9), counts)
     # Inside the encounter radius, but off the physical pad.
     d.cmd(position=[x + 60, y + 3, z])
-    write_fixture(moves + 8, 0, 'u16')
+    set_roar_energy(0)
     d.wait_frames(25)
     input_combo('i')
     d.check('an empty roar is unavailable just outside the pad',
-            d.status()['player']['state'] != ROARING and d.mem(moves + 8, 'u16') == 0)
+            d.status()['player']['state'] != ROARING and roar_counts() == (0, 0))
     d.wait_player_ready(20)
     d.cmd(position=pad)
-    write_fixture(moves + 8, 8, 'u16')
+    set_roar_energy(8)
     d.wait_frames(300)  # Make the old map's cooldown deadline exceed the respawn clock.
     initial_frame = d.status()['frame']
     input_combo('i')
     d.check('Isles pad roar preserves all eight charges',
-            d.status()['player']['state'] == ROARING and d.mem(moves + 8, 'u16') == 8)
+            d.status()['player']['state'] == ROARING and roar_counts() == (8, 8))
     d.wait_player_ready(45)
     health = symbols['collectablebase'] + 0xb
     write_fixture(health, 1, 'u8')
@@ -244,8 +275,8 @@ def respawn():
     before = d.status()
     d.check('respawned Krusha still has eight charges inside the stale-cooldown window',
             before['character'] == KRUSHA and before['frame'] < initial_frame
-            and d.mem(moves + 8, 'u16') == 8, before['frame'])
-    write_fixture(moves + 8, 0, 'u16')
+            and roar_counts() == (8, 8), before['frame'])
+    set_roar_energy(0)
     input_combo('i')
     after = d.status()
     charge = d.mem(moves + 8, 'u16')
@@ -255,7 +286,7 @@ def respawn():
             dict(state=after['player']['state'], charges=charge, frame=after['frame']))
     d.wait_player_ready(45)
     d.check('Krusha regains control on DK Isles with the counter still at zero',
-            ready(d.status(), ISLES) and d.mem(moves + 8, 'u16') == 0)
+            ready(d.status(), ISLES) and roar_counts() == (0, 0))
 
 
 def check_chunky_kasplat(label, map_id, expected_hair, expected_drop):
@@ -330,7 +361,7 @@ if __name__ == '__main__':
     import options
     d.REPORT_NAME = 'gameplay.json'
     (run / 'logs').mkdir()
-    d.results.update(complete=False, case=args.case, fixtures='Copied native file 1, scoped preboot save fields, map and position shortcuts, pad tests at zero and eight charges, one health before death.')
+    d.results.update(complete=False, case=args.case, fixtures='Copied native file 1, scoped preboot save fields, map and position shortcuts, roar energy and HUD staged at ten, zero and eight charges, one health before death.')
     try:
         if seed is None:
             subprocess.run([sys.executable, str(ROOT / 'tests/speed-roar.py')], check=True,
