@@ -219,6 +219,11 @@ def patch_code(fh,symbols):
     assert word(0x80637AC4)==0x00003025 # preserve native a2=0 delay slot
     # Native2D model2 ownership-opacity call; original routine remains callable.
     patch(0x806380B0,0x0C18E4AF,0x0C000000|(int(symbols['m2pickupopacity'],16)&0xFFFFFFF)>>2)
+    # HUD item 12 reads the current world's blueprint twice, for ownership
+    # and opacity. Slot 5 in a five-Kong flag range would read the next
+    # world's DK flag. Use the same sixth slot as the pause screen and Snide.
+    for site in (0x806F8B88, 0x806F8E2C):
+        patch(site, 0x0C1CC681, 0x0C000000 | ((int(symbols['krushapauseflagrange'],16) & 0xFFFFFFF) >> 2))
     # Flight allocation, the shared HUD target, and three native release sites.
     for site,original,name in [(0x806F63D8,0x0C1BD4FB,'m2makeflight'),
                                (0x806F6CC8,0x0C1BE05C,'mirrorpickupdestination'),
