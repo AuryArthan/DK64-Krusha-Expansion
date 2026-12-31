@@ -7,7 +7,7 @@ rom_version=$tag
 repo=AuryArthan/DK64-Krusha-Expansion
 case "$tag" in
   v1.0.0) [[ $(git rev-parse "$tag^{commit}") == 2199402915fbbe0463c58a87b7054a2c84f408db ]] ;;
-  v1.0.1|v1.0.2|v1.1.0|v1.1.1|v1.1.2|v1.1.3|v1.2.0|v1.2.1) [[ $(git rev-parse "$tag^{commit}") == $(git rev-parse HEAD) ]] ;;
+  v1.0.1|v1.0.2|v1.1.0|v1.1.1|v1.1.2|v1.1.3|v1.2.0|v1.2.1|v1.2.2) [[ $(git rev-parse "$tag^{commit}") == $(git rev-parse HEAD) ]] ;;
   rekongpiled-v1.0.1)
     [[ $(git rev-parse "$tag^{commit}") == $(git rev-parse HEAD) ]]
     rom_version=v1.2.1
@@ -28,7 +28,8 @@ printf '%s  %s\n' "$digest" "$patch" | sha256sum -c -
 
 mod_asset=
 title="Krusha Expansion $tag"
-if [[ "$rom_version" == v1.2.1 ]]; then
+if [[ "$rom_version" == v1.2.1 || "$rom_version" == v1.2.2 ]]; then
+  [[ $(jq -er .version <<< "$manifest") == "$rom_version" ]]
   mod_version=$(jq -er .rekongpiled.version <<< "$manifest")
   [[ "$mod_version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
   mod_asset=krusha-expansion.nrm
@@ -38,6 +39,8 @@ if [[ "$rom_version" == v1.2.1 ]]; then
   printf '%s  %s\n' "$mod_digest" "$mod_file" | sha256sum -c -
   if [[ "$tag" == rekongpiled-* ]]; then
     [[ "$tag" == "rekongpiled-$mod_version" ]]
+  fi
+  if [[ "$tag" == rekongpiled-* || "$tag" == v1.2.2 ]]; then
     [[ $(unzip -p "$mod_file" mod.json | jq -er .version) == "${mod_version#v}" ]]
     unzip -p "$mod_file" thumb.dds >/dev/null
   fi

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the player-owned USA ROM and v1.2.1 patch before preparing build inputs."""
+"""Verify the player-owned USA ROM and v1.2.2 patch before preparing build inputs."""
 from pathlib import Path
 import subprocess
 import sys
@@ -12,9 +12,9 @@ rom_path, patch_path = map(Path, sys.argv[1:])
 clean = verified(rom_path.read_bytes(),
     "b6347d9f1f75d38a88d829b4f80b1acf0d93344170a5fbe9546c484dae416ce3", "Clean USA ROM")
 patch = verified(patch_path.read_bytes(),
-    "c875f39f87814a066291d2ca0a6e199885325c54dfbe63a6f40d540e1193a56d", "v1.2.1 patch")
+    "7268d2b49b996ba3556405968e043669f6032194300d09239a202da92cb1e556", "v1.2.2 patch")
 expanded = verified(apply_bps(clean, patch),
-    "418e23cbd1a50fd8e2b18c47b7320b151adce8e050104ad2bf4b00fbf9e72930", "Expanded ROM")
+    "7bdff379b297b5f94dc06ddf187dcb9f9c6bab9b7f05b06000c5abccc9777f9f", "Expanded ROM")
 inputs = root / "build/inputs"
 inputs.mkdir(parents=True, exist_ok=True)
 (inputs / "baserom.us.z64").write_bytes(clean)
