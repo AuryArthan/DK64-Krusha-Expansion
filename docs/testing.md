@@ -29,15 +29,23 @@ From the repository root, run the following after building the USA ROM and setti
 The suite boots an erased EEPROM for the existing Speed Mode test. It checks immediate instrument use, charges for all six characters, and the stock after a restart. It then copies that disposable save, stages Krusha with six coins and neither shop move, and uses the Options menu to switch to ordinary Tag Anywhere.
 
 - **Funky and Candy.** Krusha buys the bazooka, shows the equip animation, and fires one round outside. Candy then demonstrates Primitive Roar, leaves his wallet alone, and grants a roar he can use outside. Each shop checks for the other shop’s animation too.
-- **Death on DK Isles.** Krusha summons Big Klump with eight charges. The test puts him within reach with one health and waits for a real hit, death, and same-map respawn. While the new map clock is still below the original roar timestamp, the first Z + C-Up must start the roar, take his counter from seven to six, and return control.
-
+- **Primitive Roar and death on DK Isles.** Krusha needs Candy’s lesson even on his pad. With no energy he cannot roar just outside it. On the pad he summons Big Klump and keeps all eight charges. The test gives Krusha one health, waits for Big Klump to kill him and checks that all eight charges survive the respawn. It then sets energy to zero. While the map clock is still below the original roar timestamp, the first Z + C-Up on the pad must start the roar, keep energy at zero and return control.
 - **Crown arena.** With Chunky’s Isles blueprint uncollected, check his green-haired Kasplat in Galleon’s lobby and his black-haired opponent in Bish Bash Brawl. Enter the arena through the pad in Snide’s room and check the native drop flag.
 
 Run this after changing shop purchases, roar handling, Kasplats or map transitions, and before preparing a release. A failed check exits nonzero. The terminal prints the new profile under `runtime/tests/gameplay-*/`. Its `logs/gameplay.json` records the ROM SHA-256, observations and outcome. The nested Speed Mode profile keeps its own report.
 
-The full suite passed on the published v1.1.2 ROM in about five minutes. Two separate v1.1.1 runs reproduced the original failures. Funky played the roar clip, and the first roar after death left seven charges.
+The original shop and respawn checks passed on v1.1.2. The free pad checks target builds after ROM patch v1.2.1 and Rekongpiled mod v1.0.1.
 
 For one scenario, append `--case respawn`, `--case shops` or `--case crown`. To skip the Speed Mode setup for a focused run, also pass `--seed /path/to/save.eep` with an Isles-ready K14.0 Adventure in file 1. The test works on a copy. Use `DK64_TEST_ROM` to select another build with a matching adjacent `.sym`; keep the original USA ROM at `rom/dk64.z64` for the native shop doorway coordinates. `DK64_TOOL_ROOT` can point at an existing emulator installation and `DK64_DISPLAY` at a free private X display.
+
+### Check Primitive Roar in both editions
+
+The automated suite runs the ROM. Repeat these checks in the [locally built Rekongpiled mod](../rekongpiled-mod/BUILDING.md) with a disposable save.
+
+1. Before learning Primitive Roar, try Z + C-Up on Krusha’s pad. It should do nothing.
+2. After the lesson, use the last charge away from the pad. A second attempt there should fail. Another Kong’s instrument pad follows the same rule for Krusha.
+3. Stand on Krusha’s pad with zero energy and summon Big Klump. Roar again after regaining control. Only one Big Klump should be present.
+4. Repeat with energy remaining and verify that the count stays unchanged. Defeat Big Klump and collect his Golden Banana. Revisit the map and check that the reward cannot be earned twice.
 
 ## Start a new Adventure in the emulator
 

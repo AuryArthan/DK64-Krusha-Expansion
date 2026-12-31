@@ -83,11 +83,12 @@ u8 krushaRoarStart(void) {
     if (!isKrusha() || active_player || (cooling_down && frame() - cooldown_start < 15) || is_cutscene_active ||
         current_map == 1 || current_map == 5 || current_map == 15 || current_map == 25 ||
         gPlayerPointer->held_actor || gPlayerPointer->control_state == 0x67) return 0;
-    if (!(D_global_asm_807FC950[5].instrument_bitfield&1) || D_global_asm_807FC950[5].instrument_energy < krushaRoarCost) {
+    int on_pad = on_krusha_pad();
+    if (!(D_global_asm_807FC950[5].instrument_bitfield&1) || (!on_pad && D_global_asm_807FC950[5].instrument_energy < krushaRoarCost)) {
         playSound(0x98, 0x7FFF, 63.0f, 1.0f, 0, 0);
         return 0;
     }
-    if (krushaRoarCost) {
+    if (!on_pad && krushaRoarCost) {
         changeCollectableCount(7, 0, -(s16)krushaRoarCost);
         func_global_asm_806F8BC4(7, 0, 0);
     }

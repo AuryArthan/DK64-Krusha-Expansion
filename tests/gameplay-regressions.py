@@ -161,6 +161,12 @@ def shops():
     gun, roar, coins = inventory()
     d.check('both moves start unowned and affordable', not (gun & 1 or roar & 1) and coins == 6,
             [gun, roar, coins])
+    x, y, z = area(ISLES)['pad']
+    d.cmd(position=[x, y + 3, z])
+    d.wait_frames(25)
+    input_combo('i')
+    d.check('standing on a pad cannot bypass Candy’s lesson', d.status()['player']['state'] != ROARING)
+    d.wait_player_ready(20)
     visit('Funky', 7, 1, EQUIP_CLIP, ROAR_CLIP)
     gun, roar, coins = inventory()
     d.check('Funky sells only the bazooka for three silver coins',
@@ -189,13 +195,21 @@ def respawn():
     transition(ISLES)
     x, y, z = area(ISLES)['pad']
     pad = [x, y + 3, z]
+    # Inside the encounter radius, but off the physical pad.
+    d.cmd(position=[x + 60, y + 3, z])
+    write_fixture(moves + 8, 0, 'u16')
+    d.wait_frames(25)
+    input_combo('i')
+    d.check('an empty roar is unavailable just outside the pad',
+            d.status()['player']['state'] != ROARING and d.mem(moves + 8, 'u16') == 0)
+    d.wait_player_ready(20)
     d.cmd(position=pad)
     write_fixture(moves + 8, 8, 'u16')
     d.wait_frames(300)  # Make the old map's cooldown deadline exceed the respawn clock.
     initial_frame = d.status()['frame']
     input_combo('i')
-    d.check('Isles pad roar consumes the eighth charge',
-            d.status()['player']['state'] == ROARING and d.mem(moves + 8, 'u16') == 7)
+    d.check('Isles pad roar preserves all eight charges',
+            d.status()['player']['state'] == ROARING and d.mem(moves + 8, 'u16') == 8)
     d.wait_player_ready(45)
     health = symbols['collectablebase'] + 0xb
     write_fixture(health, 1, 'u8')
@@ -228,19 +242,20 @@ def respawn():
     d.cmd(position=pad)
     d.wait_frames(20)
     before = d.status()
-    d.check('respawned Krusha still has seven charges inside the stale-cooldown window',
+    d.check('respawned Krusha still has eight charges inside the stale-cooldown window',
             before['character'] == KRUSHA and before['frame'] < initial_frame
-            and d.mem(moves + 8, 'u16') == 7, before['frame'])
+            and d.mem(moves + 8, 'u16') == 8, before['frame'])
+    write_fixture(moves + 8, 0, 'u16')
     input_combo('i')
     after = d.status()
     charge = d.mem(moves + 8, 'u16')
-    d.check('first Z + C-Up after same-map death starts Primitive Roar and spends one charge',
+    d.check('first Z + C-Up after same-map death starts a pad roar at zero energy',
             after['map'] == ISLES and after['character'] == KRUSHA and after['frame'] < initial_frame
-            and after['player']['state'] == ROARING and charge == 6,
+            and after['player']['state'] == ROARING and charge == 0,
             dict(state=after['player']['state'], charges=charge, frame=after['frame']))
     d.wait_player_ready(45)
-    d.check('Krusha regains control on DK Isles with six charges',
-            ready(d.status(), ISLES) and d.mem(moves + 8, 'u16') == 6)
+    d.check('Krusha regains control on DK Isles with the counter still at zero',
+            ready(d.status(), ISLES) and d.mem(moves + 8, 'u16') == 0)
 
 
 def check_chunky_kasplat(label, map_id, expected_hair, expected_drop):
@@ -315,7 +330,7 @@ if __name__ == '__main__':
     import options
     d.REPORT_NAME = 'gameplay.json'
     (run / 'logs').mkdir()
-    d.results.update(complete=False, case=args.case, fixtures='Copied native file 1, scoped preboot save fields, map and position shortcuts, eight charges and one health before death.')
+    d.results.update(complete=False, case=args.case, fixtures='Copied native file 1, scoped preboot save fields, map and position shortcuts, pad tests at zero and eight charges, one health before death.')
     try:
         if seed is None:
             subprocess.run([sys.executable, str(ROOT / 'tests/speed-roar.py')], check=True,

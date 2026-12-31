@@ -15,6 +15,7 @@ extern void stock_instrument_input(void), stock_instrument_control(void);
 extern void stock_camera_matrices(void*);
 extern void play_roar_audio(void);
 extern void roar_pose(void*);
+extern int on_krusha_pad(void);
 static inline int sixth_player(void) {
     return adventure() && current_character_index[0]==5 && gPlayerPointer;
 }

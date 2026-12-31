@@ -158,6 +158,17 @@ RECOMP_PATCH s32 func_global_asm_806C9974(u8 player,s8 amount) {
     return stock_player_damage(player,amount);
 }
 
+/* Match vanilla instrument contact independently of Klump's wider summon
+ * radius and whether an encounter is already active. */
+int on_krusha_pad(void) {
+    extern s16 D_global_asm_807F6240[];
+    if (gPlayerPointer->touching_object != 1) return 0;
+    int area = AREA;
+    if (area < 0) return 0;
+    s16 pad = D_global_asm_807F6240[campaign_worlds[area].pad_id];
+    return pad >= 0 && *(s16*)((u8*)gPlayerPointer + 0x10C) == pad;
+}
+
 void m4EncounterShout(void) {
     if (AREA<0 || !adventure() || current_character_index[0]!=5 ||
         !(D_global_asm_807FC950[5].instrument_bitfield&1) || !gPlayerPointer || won() || pending || dropped) return;

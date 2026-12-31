@@ -1,4 +1,5 @@
 #include "../include/common.h"
+#include "../include/m5_campaign.h"
 
 extern void vanillaInstrumentInput(void);
 extern void krushaNativeInstrumentControl(void);
@@ -64,15 +65,26 @@ static s32 isKrusha(void) {
     return krushaEnabled() && DetectAdventure() && Character == 5 && Player;
 }
 
+/* Match vanilla instrument contact. The Klump summon radius extends beyond
+ * the pad, and its spawner can already be active while we stand on it. */
+static int onKrushaPad(void) {
+    if (Player->touching_object != 1) return 0;
+    const M5Area* area = m5Area(CurrentMap);
+    if (!area) return 0;
+    s16 pad = ((s16*)0x807F6240)[area->pad_id];
+    return pad >= 0 && *(s16*)((u8*)Player + 0x10C) == pad;
+}
+
 u8 krushaRoarStart(void) {
     if (!isKrusha() || active_player || (cooling_down && frame() - cooldown_start < 15) || CutsceneActive ||
         CurrentMap == 1 || CurrentMap == 5 || CurrentMap == 15 || CurrentMap == 25 ||
         Player->held_actor || Player->control_state == 0x67) return 0;
-    if (!(MovesBase[5].instrument_bitfield&1) || MovesBase[5].instrument_energy < krushaRoarCost) {
+    int on_pad = onKrushaPad();
+    if (!(MovesBase[5].instrument_bitfield&1) || (!on_pad && MovesBase[5].instrument_energy < krushaRoarCost)) {
         playSound(0x98, 0x7FFF, 63.0f, 1.0f, 0, 0);
         return 0;
     }
-    if (krushaRoarCost) {
+    if (!on_pad && krushaRoarCost) {
         krushaChangeCollectable(7, 0, -(s16)krushaRoarCost);
         krushaShowHUD(7, 0, 0);
     }
