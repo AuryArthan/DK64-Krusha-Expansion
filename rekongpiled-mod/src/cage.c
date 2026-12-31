@@ -75,8 +75,10 @@ RECOMP_PATCH void playActorAnimation(u8 *actor,int script){
         recomp_printf("CAGE native victory began\n");
     }
 }
+extern void fly_private_pickup(int);
+extern int golden_banana_flying(short);
 static void award_world(int index,int bit,int AREA){
-    func_global_asm_806355DC(index,0);progress_put(bit,1,1);
+    fly_private_pickup(index);progress_put(bit,1,1);
     FIELD(u16,D_global_asm_807FC950+5*0x5e,0x42+2*AREA)=progress_get(REWARD_BIT,1)+progress_get(BOSS_BIT,1)+progress_get(SNIDE_BIT,1);
     extern int speed_skip_gb_victory(void);
     if(!speed_skip_gb_victory()){
@@ -139,7 +141,9 @@ RECOMP_CALLBACK("*",dk64recomp_every_frame) void japes_cage(void){
     int loot=encounter_drop_index();
     if(loot>=0){
         u8 *entry=D_global_asm_807F6000+loot*0x90,*model=FIELD(u8*,entry,0x20);
-        if(boss_owned)func_global_asm_806355DC(loot,0);
+        if(boss_owned){
+            if(!golden_banana_flying(FIELD(short,entry,0x88)))func_global_asm_806355DC(loot,0);
+        }
         else if(model){
             FIELD(short,model,0xb4)=0x74;FIELD(float,model,0xc)=.25f;
             glitter(model,FIELD(short,entry,0x88));
@@ -179,7 +183,10 @@ RECOMP_CALLBACK("*",dk64recomp_every_frame) void japes_cage(void){
         FIELD(short,model,0xb4)=0x74;
         glitter(model,FIELD(short,gb,0x88));
     }
-    if(owned){func_global_asm_806355DC(i,0);return;}
+    if(owned){
+        if(!golden_banana_flying(id))func_global_asm_806355DC(i,0);
+        return;
+    }
     if(!opened || current_character_index[0]!=5 || FIELD(int,gPlayerPointer,0x58)!=7 || dx*dx+dz*dz>18*18 || dy<-21 || dy>26)return;
     award_world(i,REWARD_BIT,AREA);
     recomp_printf("CAGE awarded %s GB file=%d total=%d\n",AREA==0?"Japes":"world",current_file,1+boss_owned);

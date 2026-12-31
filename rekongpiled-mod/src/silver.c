@@ -38,8 +38,10 @@ int silver_coin_count(int area){return (unsigned)area<7?count_bits(campaign_worl
 extern int silver_fed(int);
 static void refresh_count(void){FIELD(short,moves,0xa+2*world)=total-waiting-silver_fed(world);}
 
-// The child is a silver Model2; its receipt uses the stock banana flight and
-// chime. Intercept only our marked receipts before the five-Kong wallet write.
+// Fly the actual silver prop, using a stock type only for motion and HUD
+// destination. Private pickups already credited at contact must never feed
+// the five-Kong inventory on arrival or an early flush (e.g. tagging).
+enum { CREDITED=0xc0, BANANA=0x0d, COIN=0x1d, BLUEPRINT=0xde, GOLDEN_BANANA=0x74 };
 typedef struct Flight {
     short id,type;u8 motion[20],delay,sound,receipt,pad;struct Flight *next;
 } Flight;
@@ -48,7 +50,8 @@ extern Flight *func_global_asm_806F53EC(Contact*),*D_global_asm_807FD730,*D_glob
 extern short func_global_asm_80632630(int,float,float,float,float,u8);
 extern void func_global_asm_806F54E0(u8,int,u8),stock_flight_update(u8),stock_flush_flights(void);
 void silver_flight_arrival(u8 player,int type,u8 receipt){
-    if(type==13 && (receipt&0xe0)==0xa0){
+    if(receipt==CREDITED && (type==BANANA || type==COIN || type==BLUEPRINT || type==GOLDEN_BANANA))return;
+    if(type==BANANA && (receipt&0xe0)==0xa0){
         if(file==current_file && (receipt&31)==(4*world+file) && waiting>0){waiting--;refresh_count();}
         return;
     }
@@ -56,20 +59,42 @@ void silver_flight_arrival(u8 player,int type,u8 receipt){
 }
 RECOMP_PATCH void func_global_asm_806F69A8(u8 player){stock_flight_update(player);}
 RECOMP_PATCH void func_global_asm_806F5378(void){stock_flush_flights();}
+static void enqueue(Contact *contact){
+    Flight *flight=func_global_asm_806F53EC(contact);
+    flight->next=0;
+    if(D_global_asm_807FD730){
+        Flight *tail=D_global_asm_807FD734;
+        if(!tail){tail=D_global_asm_807FD730;while(tail->next)tail=tail->next;}
+        tail->next=flight;
+    }else D_global_asm_807FD730=flight;
+    D_global_asm_807FD734=flight;
+}
+// Native flight cleanup owns this runtime ID until the prop is deleted.
+// Keep the existing sounds, victory sequence and saves at contact.
+void fly_private_pickup(int index){
+    u8 *prop=D_global_asm_807F6000+index*0x90;
+    Contact contact={.id=FIELD(short,prop,0x88),.receipt=CREDITED};
+    switch(FIELD(short,prop,0x84)){
+        case 2:contact.type=BANANA;break;
+        case 6:contact.type=COIN;break;
+        case 7:contact.type=BLUEPRINT;break;
+        case 9:contact.type=GOLDEN_BANANA;break;
+        default:return;
+    }
+    enqueue(&contact);
+}
+int golden_banana_flying(short id){
+    for(Flight *p=D_global_asm_807FD730;p;p=p->next)
+        if(p->id==id && p->type==GOLDEN_BANANA && p->receipt==CREDITED)return 1;
+    return 0;
+}
 static void bunch_flights(const SilverSpot *spot){
     int made=0;
     for(int i=0;i<5 && D_global_asm_80747D70<D_global_asm_807F614A;i++){
         short id=func_global_asm_80632630(2,spot->x,spot->y,spot->z,0,0);
         if(id<0)break;
-        Contact contact={.id=id,.type=13,.delay=i*3,.sound=1,.receipt=0xa0|(4*world+file)};
-        Flight *child=func_global_asm_806F53EC(&contact);
-        child->next=0;
-        if(D_global_asm_807FD730){
-            Flight *tail=D_global_asm_807FD734;
-            if(!tail){tail=D_global_asm_807FD730;while(tail->next)tail=tail->next;}
-            tail->next=child;
-        }else D_global_asm_807FD730=child;
-        D_global_asm_807FD734=child;
+        Contact contact={.id=id,.type=BANANA,.delay=i*3,.sound=1,.receipt=0xa0|(4*world+file)};
+        enqueue(&contact);
         made++;
     }
     waiting+=made;
@@ -127,7 +152,9 @@ RECOMP_CALLBACK("*",dk64recomp_every_frame) void update_silver_pickups(void){
         float x=FIELD(float,gPlayerPointer,0x7c)-s->x,y=FIELD(float,gPlayerPointer,0x80)-s->y,z=FIELD(float,gPlayerPointer,0x84)-s->z;
         if(x*x+z*z>18*18 || y < -26 || y>26)continue;
         int i=prop_index(s);if(i<0)continue;
-        func_global_asm_806355DC(i,0);owned_spots|=1u<<j;
+        owned_spots|=1u<<j;
+        if(s->type==4)func_global_asm_806355DC(i,0); // Five separate children.
+        else fly_private_pickup(i);
         award(s->slot,s->type==4?5:1,s);
     }
 }

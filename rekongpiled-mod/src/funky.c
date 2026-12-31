@@ -152,12 +152,14 @@ RECOMP_PATCH void func_global_asm_80694948(void){
 }
 
 extern int func_global_asm_806C8DE0(int),D_global_asm_80754288;
+extern const void *krusha_blueprint_icon(void);
 RECOMP_PATCH void *func_global_asm_806FACE8(u32 arg0){
     void *sprite;
     u32 kong;
 
     if(playing_krusha()){
         if(arg0==7)return (void*)&shout;
+        if(arg0==12)return (void*)krusha_blueprint_icon();
         if(arg0==0)return (void*)&silver_banana;
         if(arg0==25)return (void*)&face;
         if(arg0==1 || arg0==14)return (void*)&silver;

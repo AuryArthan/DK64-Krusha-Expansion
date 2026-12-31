@@ -34,6 +34,7 @@ static const struct {
 extern const void *krusha_silver_banana_icon(void), *krusha_silver_coin_icon(void);
 extern u8 D_global_asm_807FDB1D, D_global_asm_807FC80F;
 extern u8 D_global_asm_80721518[];
+const void *krusha_blueprint_icon(void){ return &silver_blueprint; }
 const void *krusha_hud_face(void){ return &face; }
 const s16 pause_angles[6] = {0, 682, 1364, 2046, 2728, 3410};
 u8 pause_unlocked[6] = {1, 0, 0, 0, 0, 0};

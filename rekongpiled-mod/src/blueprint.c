@@ -15,7 +15,7 @@ extern void progress_put(int,int,int),stock_kasplat(u8),func_global_asm_806B1D78
 extern int stock_blueprint_range(int,int,int,int),func_global_asm_806F70A8(short);
 extern void func_global_asm_8060DEC8(void),playSong(int,float);
 extern short func_global_asm_80632630(int,float,float,float,float,u8),func_global_asm_80659470(short);
-extern void func_global_asm_806355DC(int,u8);
+extern void func_global_asm_806355DC(int,u8),fly_private_pickup(int);
 extern int func_global_asm_80667110(float,float,float*);
 static int dropped=-1,searched,pending;
 static float drop_x,drop_y,drop_z;
@@ -98,7 +98,8 @@ RECOMP_CALLBACK("*",dk64recomp_every_frame) void collect_blueprint(void){
     u8 *p=D_global_asm_807F6000+0x90*idx;
     float dx=AT(float,gPlayerPointer,0x7c)-AT(float,p,0),dy=AT(float,gPlayerPointer,0x80)-AT(float,p,4),dz=AT(float,gPlayerPointer,0x84)-AT(float,p,8);
     if(dx*dx+dz*dz<=22*22 && dy>=-28 && dy<=32){
-        progress_put(blueprint_bit(kasplat_area(current_map)),1,1);func_global_asm_806355DC(idx,0);dropped=-1;
+        progress_put(blueprint_bit(kasplat_area(current_map)),1,1);
+        fly_private_pickup(idx);dropped=-1;searched=1;
         playSong(69,1);func_global_asm_8060DEC8();recomp_printf("BLUEPRINT collected file=%d\n",current_file);
     }
 }
