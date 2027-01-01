@@ -62,8 +62,12 @@ RECOMP_PATCH void func_global_asm_806ABE3C(void){
         D_global_asm_807FC828[7]+=returned;
     }
 }
+/* Both the native file preview and Start with all Kongs call this once,
+ * after loading the slot and tallying the original five. */
+extern void add_krusha_to_file_card(void);
 RECOMP_PATCH int func_menu_80032304(void){
     int ordinary=native_percentage();
+    add_krusha_to_file_card();
     short *t=D_global_asm_807FC828;
     if(current_file<3 && t[0]==225 && t[1]==10 && t[2]==8 && t[3]==40 && t[4]==1 && t[5]==20 && t[6]==1 && t[7]==48 && isFlagSet(0x12d,0))return 111;
     return ordinary;

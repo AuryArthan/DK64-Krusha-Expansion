@@ -4,7 +4,6 @@
 typedef unsigned char u8;
 typedef unsigned int u32;
 
-extern void stock_file_card_init(void *actor, int input);
 extern void *stock_file_card_draw(void *actor, void *dl);
 extern int func_menu_800317E8(void *menu, float x, float y, float *screen_x, float *screen_y, int, int, float);
 extern void *func_menu_8002FB88(void *dl, int slot, float x, float y, float scale);
@@ -35,8 +34,7 @@ static void file_face_update(u8 *sprite, signed char *done) {
     sprite[0x36a] = sprite[0x36b] = sprite[0x36c] = face.shade;
 }
 
-RECOMP_PATCH void func_menu_800297B8(void *actor, int input) {
-    stock_file_card_init(actor, input);
+void add_krusha_to_file_card(void) {
     if (current_file >= 3) return;
     int unlocked = krusha_recruited();
     for (int w=0; w<CAMPAIGN_COUNT; w++) {
