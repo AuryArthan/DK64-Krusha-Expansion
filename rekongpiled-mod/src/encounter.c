@@ -4,7 +4,8 @@
 #include "campaign-worlds.h"
 #define AREA campaign_area(current_map)
 extern void stock_damage(void*,void*),stock_grenade(void),stock_snack(void*);
-extern s32 stock_player_damage(u8,s8);
+extern s8 stock_damage_amount(s8,void*);
+extern u8 cc_player_index;
 extern void stock_walk(actorData*),stock_drop(void*),stock_collide(void*,void*);
 extern void *func_global_asm_80675E3C(void*,s16,s16);
 extern u8 func_global_asm_80676730(void*,void*,void*);
@@ -138,8 +139,11 @@ void m4EncounterActionResult(s16 action,void* source,u8 player,u8 accepted) {
 
 }
 
-RECOMP_PATCH s32 func_global_asm_806C9974(u8 player,s8 amount) {
-    if (!player && amount<0) {
+/* Scale the attack before the game applies it. Leave the shared health
+ * routine available for mods that cap bonus-barrel healing. */
+RECOMP_PATCH s8 func_global_asm_806C9830(s8 amount,void* actor) {
+    amount=stock_damage_amount(amount,actor);
+    if (!cc_player_index && amount<0) {
         u8* cc=*(u8**)0x807FC924;
         u32 gap=frame()-hurt_frame;
 
@@ -152,7 +156,7 @@ RECOMP_PATCH s32 func_global_asm_806C9974(u8 player,s8 amount) {
 
         hurt_source=0;
     }
-    return stock_player_damage(player,amount);
+    return amount;
 }
 
 /* As with vanilla instruments, match the pad underfoot at input time.

@@ -511,7 +511,7 @@ with (out/'native.S').open('w') as f:
                                (0x806794ec,'native_contact_scan',True),(0x806f6644,'stock_prop_allowed',False),(0x806f70a8,'stock_pickup_event',False),(0x806b1dd4,'stock_kasplat',False),(0x80731a04,'stock_blueprint_range',False),(0x80731aa8,'stock_flag_count',False),
                                (0x80675dd0,'stock_damage',False),(0x806a5c60,'stock_drop',False),
                                (0x80693ec0,'stock_grenade',True),(0x806192a4,'stock_snack',True),
-                               (0x806c9974,'stock_player_damage',False),(0x806651fc,'stock_walk',False),
+                               (0x806c9830,'stock_damage_amount',False),(0x806651fc,'stock_walk',False),
                                (0x80740100,'native_pull',False),(0x80602144,'native_private_dma',True),
                                (0x806e52d0,'stock_instrument_input',False),(0x806d9940,'stock_instrument_control',False),
                                (0x806f9848,'stock_shop_hud',False),
@@ -546,7 +546,7 @@ with (out/'native.S').open('w') as f:
                 dest=(pc&0xf0000000)|((w&0x3ffffff)<<2)
                 if addr<=dest<addr+functions[addr]['size']:
                     sym=f'{name}+{dest-addr}'
-                elif dest==0x80026e20: sym='func_multiplayer_80026E20'
+                elif dest==0x800268c0: sym='func_multiplayer_800268C0'
                 else: sym=functions[dest]['name']
                 asm=('jal ' if w>>26==3 else 'j ')+sym
             if name=='fast_gb_victory' and pc in gb_speed_edits:
