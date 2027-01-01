@@ -6,7 +6,7 @@ out = root/'build/prototype'
 stock = (root/'build/inputs/baserom.us.z64').read_bytes()
 rom = (root/'build/inputs/expanded.z64').read_bytes()
 assert hashlib.sha1(stock).hexdigest() == 'cf806ff2603640a748fca5026ded28802f1f4a50'
-assert hashlib.sha256(rom).hexdigest() == '7bdff379b297b5f94dc06ddf187dcb9f9c6bab9b7f05b06000c5abccc9777f9f'
+assert hashlib.sha256(rom).hexdigest() == '5eb93b95c3931aa5b58b5dbb7ed38321ed0e6916cd96371020ad46127fc7cb43'
 def file(data, tab, index):
     base = 0x101c50
     table = base + struct.unpack_from('>I',data,base+4*tab)[0]
@@ -15,11 +15,12 @@ def file(data, tab, index):
         return file(data,tab,struct.unpack_from('>H',data,base+(start & 0x7fffffff))[0])
     payload = data[base+start:base+(end & 0x7fffffff)]
     return zlib.decompress(payload,47) if payload.startswith(b'\x1f\x8b') else payload
-# Rebuild from the player's stock ROM and the shared v1.2.0 sources.
-# Check the generated resources against the ROM reconstructed from the BPS.
+# Both editions use the current Adventure model. Load it before putting
+# the pinned v1.2.0 generators first for the remaining shared assets.
 sys.dont_write_bytecode=True
-sys.path.insert(0,str(Path(os.environ['KRUSHA_ROM_SOURCE'])/'build'))
+sys.path.insert(0,str(root.parent/'build'))
 from adventure_model import payloads as model_payloads
+sys.path.insert(0,str(Path(os.environ['KRUSHA_ROM_SOURCE'])/'build'))
 from m2_pickups import payloads as pickup_payloads
 from progress_icons import owned_icon_payloads
 from barrel_assets import encode_face, make_model, ASSETS
@@ -106,9 +107,6 @@ for channel in record['encoded_channels']:
     assets['voice_'+channel['name']]=sample
 
 assets['victory']=make_script(stock)
-# Share the barrel scripts with the current ROM checkout. Keep the pinned
-# v1.2.0 imports above for assets reconstructed from the published patch.
-sys.path.append(str(root.parent/'build'))
 from krusha_barrel_motion import header as barrel_motion_header
 from fairy_stars import STAR_EDITS, star_word
 (out/'barrel-motion.h').write_text(barrel_motion_header(file(stock,13,0)))

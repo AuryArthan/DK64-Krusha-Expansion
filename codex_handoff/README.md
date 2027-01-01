@@ -1,6 +1,6 @@
 # Krusha Expansion · developer handoff
 
-Start with the feature table and first edit in the [contributor guide](../CONTRIBUTING.md). This repository builds the USA single-player expansion. Public `main` preserves the Tag Anywhere history up to `e9ca72f`, followed by the expansion’s source changes in development order. The release manifest records the ROM patch and directly downloadable Rekongpiled mod fingerprints. [ROM and mod fingerprints](../docs/releases/v1.2.2.json)
+Start with the feature table and first edit in the [contributor guide](../CONTRIBUTING.md). This repository builds the USA single-player expansion. Public `main` preserves the Tag Anywhere history up to `e9ca72f`, followed by the expansion’s source changes in development order. The release manifest records the ROM patch and directly downloadable Rekongpiled mod fingerprints. [ROM and mod fingerprints](../docs/releases/v1.2.3.json)
 
 ## Where a change belongs
 

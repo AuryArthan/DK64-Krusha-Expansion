@@ -13,9 +13,9 @@ cmake --build build/toolchain --parallel 4 --target RecompModTool
 DK64_ROM="/path/to/Donkey Kong 64 (USA).z64" ./tools/build-mod.sh
 ```
 
-By default the build uses `../release-assets/v1.2.2/DK64-Krusha-Expansion.bps`. Set `KRUSHA_PATCH` to an absolute path if your copy of that patch is elsewhere. The build extracts the original asset generators, data, and C sources from the original **v1.2.0** tag into its ignored build directory. You can point `KRUSHA_ROM_SOURCE` to an existing checkout of that exact tagged source instead.
+By default the build uses `../release-assets/v1.2.3/DK64-Krusha-Expansion.bps`. Set `KRUSHA_PATCH` to an absolute path if your copy of that patch is elsewhere. The build extracts the original asset generators, data, and C sources from the original **v1.2.0** tag into its ignored build directory. You can point `KRUSHA_ROM_SOURCE` to an existing checkout of that exact tagged source instead.
 
-Keep the mod directory inside the project when building. Both editions use the current checkout’s `../build/krusha_barrel_motion.py` for tag barrel transitions and `../build/fairy_stars.py` for the Banana Fairy effect.
+Keep the mod directory inside the project when building. Both editions build the Adventure model from the current checkout’s `../assets/krusha/adventure-model.vcdiff` using `../build/adventure_model.py`. They also share `../build/krusha_barrel_motion.py` for tag barrel transitions and `../build/fairy_stars.py` for the Banana Fairy effect.
 
 If the checked-out dependencies already exist outside this project, place symlinks to the pinned trees at `upstream/rekongpiled`, `upstream/n64recomp`, and `upstream/tag-anywhere`. You can reuse compiled tools by passing `CLANG_MIPS`, `LLD_MIPS`, and `RECOMP_MOD_TOOL` as environment variables with the tools’ absolute paths. `PYTHON` selects the Python interpreter for the compiler build. No Rekongpiled executable build is needed for an external mod.
 
@@ -28,4 +28,4 @@ python3 tools/make-local-kit.py
 python3 tools/test-local-kit.py
 ```
 
-The kit is written to `build/local-kit/krusha-expansion-rekongpiled-v1.0.2.zip`. Its recipe strips locally sourced assets and reused native code from the compiler’s executable template. The portable test reconstructs the four NRM members in a clean directory, compares them with the compiler output, checks that a second run preserves an existing output, and rejects mismatched ROM and BPS input. NRM comparisons use the members, since compiler archives can have different timestamps.
+The kit is written to `build/local-kit/krusha-expansion-rekongpiled-v1.0.3.zip`. Its recipe strips locally sourced assets and reused native code from the compiler’s executable template. The portable test reconstructs the four NRM members in a clean directory, compares them with the compiler output, checks that a second run preserves an existing output, and rejects mismatched ROM and BPS input. NRM comparisons use the members, since compiler archives can have different timestamps.

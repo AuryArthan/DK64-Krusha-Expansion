@@ -65,6 +65,14 @@ Two past bugs make good regression targets. A state that moved Chunky directly f
 
 Testing has concentrated on emulated Adventure mode. Physical N64 hardware, the full multiplayer mode and a complete start-to-111% playthrough remain unverified.
 
+## ROM patch v1.2.3 and Rekongpiled mod v1.0.3 verification
+
+A clean rebuild and a separate application of the BPS to the USA ROM reproduced the tested ROM byte for byte. All 26 gameplay checks and the nested 13 Speed Mode checks passed. The mod build verified the Adventure model and its textures against the patched ROM.
+
+The packaged mod ran on Linux with DK64 Rekongpiled 1.0.3. Standalone tests covered repeated tagging, shooting, pausing and roaring, then reloading the same Adventure file with Speed Mode off. The new mod also loaded an Adventure save from v1.0.2 with Mirror Mode enabled. In both editions, Krusha’s stars appeared during the Banana Fairy sequence and play resumed after the photo.
+
+With Autocomplete Bonus Barrels 1.0.0, Start with All Kongs 1.0.1 and GB Dance Skips 1.0.1 enabled together, Big Klump took eight hits, awarded one Golden Banana and returned control to the player. A scan of 39 other registry packages found no conflicting function replacements or hooks. Gameplay coverage varies by mod. [Release fingerprints](releases/v1.2.3.json)
+
 ## ROM patch v1.2.2 and Rekongpiled mod v1.0.2 verification
 
 Applying the BPS to the clean USA ROM reproduced the tested build byte for byte. All 26 gameplay checks and the nested 13 Speed Mode checks passed. The pad tests covered the first lesson, energy use, summoning Big Klump and roaring at zero energy after respawning.

@@ -15,11 +15,11 @@ The supported developer setup is Linux x86-64 on an Ubuntu-compatible distributi
 /usr/bin/python3 tools/check-build.py --release
 ```
 
-The playable file is `rom/dk64-krusha-dev.z64`. The builder also writes the BPS to `runtime/krusha/dk64-krusha-adventure.bps`. You can reuse an existing compatible tool cache by exporting `DK64_TOOL_ROOT` as its absolute path. [Release fingerprints](docs/releases/v1.2.2.json)
+The playable file is `rom/dk64-krusha-dev.z64`. The builder also writes the BPS to `runtime/krusha/dk64-krusha-adventure.bps`. You can reuse an existing compatible tool cache by exporting `DK64_TOOL_ROOT` as its absolute path. [Release fingerprints](docs/releases/v1.2.3.json)
 
 ## Build the Rekongpiled mod
 
-Use the same clean USA ROM at `rom/dk64.z64` and the published **v1.2.2 BPS**. On Linux x86-64, install Python 3.11 or newer with Pillow, LLVM 19 Clang and LLD with MIPS support, CMake 3.20 or newer, a C++20 toolchain, Git, Bash, patch, tar and GNU readelf. Then run these commands from the repository root.
+Use the same clean USA ROM at `rom/dk64.z64` and the published **v1.2.3 BPS**. On Linux x86-64, install Python 3.11 or newer with Pillow, LLVM 19 Clang and LLD with MIPS support, CMake 3.20 or newer, a C++20 toolchain, Git, Bash, patch, tar and GNU readelf. Then run these commands from the repository root.
 
 ```sh
 git fetch origin tag v1.2.0
@@ -30,7 +30,7 @@ cmake --build build/toolchain --parallel 4 --target RecompModTool
 KRUSHA_PATCH="/path/to/DK64-Krusha-Expansion.bps" ./tools/build-mod.sh
 ```
 
-The build reads shared source and placement data from the pinned v1.2.0 Git tag. It uses the v1.2.2 BPS for the game data needed by the mod. Import the resulting `build/prototype/krusha-expansion.nrm` from the **Mods** menu in DK64 Rekongpiled 1.0.3. See the detailed build guide for reusing an existing toolchain or testing a local build. [Pinned dependencies and packaging](rekongpiled-mod/BUILDING.md) · [Mod source](rekongpiled-mod/src/)
+The build reads shared source and placement data from the pinned v1.2.0 Git tag. It uses the v1.2.3 BPS for the game data needed by the mod. Import the resulting `build/prototype/krusha-expansion.nrm` from the **Mods** menu in DK64 Rekongpiled 1.0.3. See the detailed build guide for reusing an existing toolchain or testing a local build. [Pinned dependencies and packaging](rekongpiled-mod/BUILDING.md) · [Mod source](rekongpiled-mod/src/)
 
 ## First edit · move one banana
 
