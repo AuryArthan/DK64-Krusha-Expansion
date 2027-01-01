@@ -81,6 +81,8 @@ RECOMP_PATCH u8 setAction(s16 action,void *actor,u8 player) {
         return 1;
     }
     u8 accepted=stock_action(action,actor,player);
+    extern void select_gb_victory(void);
+    if(accepted && action==0x29)select_gb_victory();
     extern void m4EncounterActionResult(s16,void*,u8,u8);
     m4EncounterActionResult(action,actor,player,accepted);
     return accepted;

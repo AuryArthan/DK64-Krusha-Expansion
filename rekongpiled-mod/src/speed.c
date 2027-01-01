@@ -106,9 +106,18 @@ int speed_skip_gb_victory(void) {
     }
 }
 
-RECOMP_PATCH void func_global_asm_806EFB4C(void) {
-    if (speed_skip_gb_victory()) fast_gb_victory();
-    else stock_gb_victory();
+/* Action 0x29 is the only caller of the Golden Banana celebration.
+ * Leave ordinary pickups to the game (including GB Dance Skips). Snide
+ * needs the full sequence to return control after a blueprint hand-in.
+ * Never overwrite another mod's custom action table entry. */
+extern void (*action_initiation_function_list[])(void);
+extern void func_global_asm_806EFB4C(void);
+void select_gb_victory(void) {
+    void (**slot)(void) = &action_initiation_function_list[0x29];
+    if (*slot != func_global_asm_806EFB4C && *slot != fast_gb_victory && *slot != stock_gb_victory) return;
+    if (speed_skip_gb_victory()) *slot = fast_gb_victory;
+    else if (current_map == 15 || speed_mode_active()) *slot = stock_gb_victory;
+    else *slot = func_global_asm_806EFB4C;
 }
 
 RECOMP_PATCH void func_global_asm_806BD7B0(void) {
