@@ -32,3 +32,10 @@ extern void native_camera_six(void);
 RECOMP_PATCH void func_global_asm_806E9874(void){
     if(current_character_index[cc_player_index]!=5 || adventure())native_camera_six();
 }
+
+// Called only by the successful Banana Fairy photo sequence. Use the same
+// six-actor point selection as the ROM, keeping the native particle loop.
+extern void native_fairy_stars(void);
+RECOMP_PATCH void func_global_asm_806874EC(void){
+    native_fairy_stars();
+}

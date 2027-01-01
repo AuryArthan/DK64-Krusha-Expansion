@@ -177,6 +177,9 @@ def patchStaticCode(filename):
 		fh.seek(0x806E98A0 - 0x805FB300)
 		fh.write(bytes.fromhex("2b210006"))
 
+		from fairy_stars import patch_rom as patch_fairy_stars
+		patch_fairy_stars(fh)
+
 		# Replace just the CPU pixel-copy loop between decompression and the
 		# native clear/writeback. s2 points to the two framebuffer pointers.
 		from PIL import Image

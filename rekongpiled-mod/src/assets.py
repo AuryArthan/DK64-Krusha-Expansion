@@ -110,6 +110,7 @@ assets['victory']=make_script(stock)
 # v1.2.0 imports above for assets reconstructed from the published patch.
 sys.path.append(str(root.parent/'build'))
 from krusha_barrel_motion import header as barrel_motion_header
+from fairy_stars import STAR_EDITS, star_word
 (out/'barrel-motion.h').write_text(barrel_motion_header(file(stock,13,0)))
 world=campaign['worlds'][0]
 assert (world['map'],world['gate_id'],world['reward_id'])==(7,498,503)
@@ -513,6 +514,7 @@ with (out/'native.S').open('w') as f:
                                (0x80693ec0,'stock_grenade',True),(0x806192a4,'stock_snack',True),
                                (0x806c9830,'stock_damage_amount',False),(0x806651fc,'stock_walk',False),
                                (0x80740100,'native_pull',False),(0x80602144,'native_private_dma',True),
+                               (0x806874ec,'native_fairy_stars',False),
                                (0x806e52d0,'stock_instrument_input',False),(0x806d9940,'stock_instrument_control',False),
                                (0x806f9848,'stock_shop_hud',False),
                                (0x8068bbf8,'stock_sky_yaw',False),(0x8068bbf8,'mirrored_sky_yaw',False),
@@ -540,6 +542,8 @@ with (out/'native.S').open('w') as f:
             clone_tables.append((f'{name}_dispatch',name,addr,targets))
         for pc in range(addr,addr+functions[addr]['size'],4):
             w=struct.unpack_from('>I',data,s['rom']+pc-s['vram'])[0]
+            if name=='native_fairy_stars' and pc in STAR_EDITS:
+                w=star_word(pc,w)
             if name=='native_camera_six' and pc==0x806e98a0:assert w==0x2b210005
             asm=f'.word 0x{w:08x}'
             if w>>26 in (2,3):
