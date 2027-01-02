@@ -120,8 +120,13 @@ extern int krushaPauseTotalsCategory(void);
 extern void *krushaPauseTotalsDraw(void*,void*);
 extern void *func_global_asm_806A92B4(void*,void*);
 
+// Mode 10 reads the five faces' positions from the previous draw. Give the
+// sixth face's mode 3 sprite the same snapshot without extending host arrays.
+static Menu wheel_snapshot;
 void *pause_draw_categories(void *dl,void *actor){
     Menu *m=*(Menu**)((u8*)actor+0x174);
+    if(m->page==1)wheel_snapshot=*m;
+    else wheel_snapshot.phase=2; // Retire outgoing wheel sprites.
     if(!valid() || m->page!=3)return func_global_asm_806A92B4(dl,actor);
     // Let the official player's render callback build its interpolated common
     // display list. Its eight-category heading and fraction occupy case 3.
@@ -226,11 +231,11 @@ void pause_build(Menu *m,int update){
         D_global_asm_807FDB1D=5; // Host ALIGN_RIGHT.
         func_global_asm_806AB4EC(m,D_global_asm_8072104C,275,200,1,2,1);
     }
-    // Mode 3 already follows a ring at the native radius and scrolls with the bank.
     if(m->page==1 && !update){
         m->angle=pause_angles[m->kong];
+        wheel_snapshot=*m;
         const void *icon=pause_unlocked[5]?(const void*)&face:(const void*)D_global_asm_807211D0;
-        func_global_asm_806AB4EC(m,icon,pause_angles[5],0,.66f,2,3);
+        func_global_asm_806AB4EC(&wheel_snapshot,icon,pause_angles[5],0,.66f,2,3);
     }
 }
 RECOMP_PATCH void func_global_asm_806AB808(Menu *m,int x,int y,int dx,int dy,int n,int mode,int style){
