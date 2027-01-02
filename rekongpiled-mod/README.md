@@ -18,7 +18,7 @@ All three settings default to **Off**. Leave Speed Mode off to play the recruitm
 
 The mod has its own Adventure save and settings. Emulator save states and the patched ROM’s Adventure save are separate. The original five retain their boss assignments and character-specific puzzles.
 
-Krusha Expansion v1.0.3 works with Ballaam’s Asset Expansion v1.0.0 in either load order. Asset Expansion is optional.
+Krusha Expansion v1.0.4 works with Ballaam’s Asset Expansion v1.0.0 in either load order. Asset Expansion is optional.
 
 You can also use [Silikong Graphics](https://github.com/DorfDork/DK64Silikong-Graphics) in either load order. Leave **Mirror Mode off** when using Silikong. Its replacement Kong models can look dark or inside out in Mirror Mode.
 

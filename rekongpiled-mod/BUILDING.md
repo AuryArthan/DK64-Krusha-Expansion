@@ -28,4 +28,4 @@ python3 tools/make-local-kit.py
 python3 tools/test-local-kit.py
 ```
 
-The kit is written to `build/local-kit/krusha-expansion-rekongpiled-v1.0.3.zip`. Its recipe strips locally sourced assets and reused native code from the compiler’s executable template. The portable test reconstructs the four NRM members in a clean directory, compares them with the compiler output, checks that a second run preserves an existing output, and rejects mismatched ROM and BPS input. NRM comparisons use the members, since compiler archives can have different timestamps.
+The kit is written to `build/local-kit/krusha-expansion-rekongpiled-v1.0.4.zip`. Its recipe strips locally sourced assets and reused native code from the compiler’s executable template. The portable test reconstructs the four NRM members in a clean directory, compares them with the compiler output, checks that a second run preserves an existing output, and rejects mismatched ROM and BPS input. NRM comparisons use the members, since compiler archives can have different timestamps.

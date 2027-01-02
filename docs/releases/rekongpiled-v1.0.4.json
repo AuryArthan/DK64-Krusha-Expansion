@@ -1,0 +1,17 @@
+{
+  "release_tag": "rekongpiled-v1.0.4",
+  "version": "v1.2.3",
+  "input": "Donkey Kong 64 (USA), big-endian",
+  "input_sha1": "cf806ff2603640a748fca5026ded28802f1f4a50",
+  "rom_sha256": "5eb93b95c3931aa5b58b5dbb7ed38321ed0e6916cd96371020ad46127fc7cb43",
+  "bps_filename": "DK64-Krusha-Expansion.bps",
+  "bps_sha256": "b95e8902cf8673f628a2407d7d6b85e841c36ced22970b41d0493a5156f921ab",
+  "upstream_commit": "e9ca72f5070c7e4bad69d37382c5a0798b06462f",
+  "publication_gameplay_commit": "5fc72fb6f0338b4a0a0b4835bc5e835963ed9cbb",
+  "rekongpiled": {
+    "version": "v1.0.4",
+    "runtime_version": "v1.0.3",
+    "nrm_filename": "krusha-expansion.nrm",
+    "nrm_sha256": "230a4cfe49a6946f51708d5fd12b21f8a2dd9caa0197efc2f2cd9d1d92a42a74"
+  }
+}

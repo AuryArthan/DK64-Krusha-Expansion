@@ -12,6 +12,10 @@ case "$tag" in
     [[ $(git rev-parse "$tag^{commit}") == $(git rev-parse HEAD) ]]
     rom_version=v1.2.1
     ;;
+  rekongpiled-v1.0.4)
+    [[ $(git rev-parse "$tag^{commit}") == $(git rev-parse HEAD) ]]
+    rom_version=v1.2.3
+    ;;
   *) exit 2 ;;
 esac
 manifest=$(git show "$tag:docs/releases/$tag.json")

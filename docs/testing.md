@@ -65,6 +65,14 @@ Two past bugs make good regression targets. A state that moved Chunky directly f
 
 Testing has concentrated on emulated Adventure mode. Physical N64 hardware, the full multiplayer mode and a complete start-to-111% playthrough remain unverified.
 
+## ROM patch v1.2.3 and Rekongpiled mod v1.0.4 verification
+
+The original v1.2.3 BPS reproduced the same ROM byte for byte. All 26 gameplay checks and the 13 Speed Mode checks passed again.
+
+On Linux with DK64 Rekongpiled 1.0.3, the packaged mod loaded a v1.0.3 Adventure save. All six faces started together on the Character Totals wheel, with no measurable median lead for Krusha across six turns in each direction. Tests also covered switching pages, resuming play and reopening the menu.
+
+In Jungle Japes, a test helper monitored the music player during quick and delayed silver blueprint pickups and a temporarily blocked spawn. The drop tune started once on successful creation and the pickup tune started on contact in each case. The package also started with Asset Expansion 1.0.0 in both load orders. [Release fingerprints](releases/rekongpiled-v1.0.4.json)
+
 ## ROM patch v1.2.3 and Rekongpiled mod v1.0.3 verification
 
 A clean rebuild and a separate application of the BPS to the USA ROM reproduced the tested ROM byte for byte. All 26 gameplay checks and the nested 13 Speed Mode checks passed. The mod build verified the Adventure model and its textures against the patched ROM.

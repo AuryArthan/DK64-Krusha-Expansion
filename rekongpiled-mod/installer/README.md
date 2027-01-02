@@ -1,4 +1,4 @@
-# Assemble Krusha Expansion v1.0.3 locally
+# Assemble Krusha Expansion v1.0.4 locally
 
 The steps here use the optional local assembly kit produced by the source build. Players can install the released `.nrm` directly. [Direct download and installation](https://github.com/AuryArthan/DK64-Krusha-Expansion/tree/main/rekongpiled-mod)
 
