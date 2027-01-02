@@ -62,6 +62,9 @@ static void spawn_pending(void){
     dropped=func_global_asm_80632630(7,drop_x,drop_y+7,drop_z,0,0);
     if(dropped>=0){
         pending=0;
+        // The private spawn bypasses the native Kasplat's blueprint drop cue.
+        // Play it once on success, including after a deferred allocation.
+        playSong(76,1);
         recomp_printf("BLUEPRINT drop=%d near=%d,%d,%d\n",dropped,(int)drop_x,(int)drop_y,(int)drop_z);
     }
 }
